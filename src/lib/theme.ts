@@ -1,14 +1,14 @@
 import { DarkTheme, type Theme } from 'expo-router';
 
-// Dark theme: deep green-black, like the Niger Delta at night, with an emerald accent.
+// Dark theme: deep river blue-black with a bright blue accent, a nod to Ijaw river country.
 export const colors = {
-  background: '#0D1412',
-  surface: '#17211E',
-  border: '#27342F',
-  text: '#ECF2EF',
-  muted: '#8EA199',
-  primary: '#3DD598',
-  primaryText: '#05201A',
+  background: '#0B0F17',
+  surface: '#151B26',
+  border: '#252D3B',
+  text: '#EEF1F6',
+  muted: '#8B95A7',
+  primary: '#4D8EFF',
+  primaryText: '#FFFFFF',
   danger: '#FF6B5E',
 };
 
