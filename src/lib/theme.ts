@@ -1,6 +1,6 @@
 import { DefaultTheme, type Theme } from 'expo-router';
 
-// Light theme: soft sand background, mocha for text and buttons, watermelon pink
+// Light theme: soft sand background, mocha for text and buttons, terracotta
 // for the accents (story rings, the stripe, clan tags).
 export const colors = {
   background: '#F0E5DB',
@@ -10,9 +10,9 @@ export const colors = {
   muted: '#6B6650',
   primary: '#474329',
   primaryText: '#FFFFFF',
-  // Watermelon pink for decoration, darkened a touch where it's used as text so it stays readable.
-  accent: '#FC75B4',
-  sky: '#D9468C',
+  // Terracotta for decoration, darkened a touch where it's used as text so it stays readable.
+  accent: '#C4622D',
+  sky: '#A44E22',
   danger: '#B3261E',
 };
 
