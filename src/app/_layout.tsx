@@ -65,7 +65,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <AuthProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <AuthGate />
       </AuthProvider>
     </ThemeProvider>

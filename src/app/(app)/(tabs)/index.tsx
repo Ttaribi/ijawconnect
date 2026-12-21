@@ -113,7 +113,7 @@ const s = StyleSheet.create({
   storiesTitle: { fontSize: 15, fontWeight: '700', color: colors.text, paddingHorizontal: spacing.md, marginTop: spacing.md },
   stories: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.md },
   story: { alignItems: 'center', width: 72 },
-  ring: { padding: 2, borderRadius: 999, borderWidth: 2, borderColor: colors.primary },
+  ring: { padding: 2, borderRadius: 999, borderWidth: 2, borderColor: colors.accent },
   storyName: { fontSize: 12, color: colors.text, marginTop: 4, maxWidth: 72 },
   heading: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.4, padding: spacing.md, paddingBottom: spacing.sm },
   error: { color: colors.danger, paddingHorizontal: spacing.md, marginBottom: spacing.md },

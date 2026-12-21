@@ -1,17 +1,19 @@
-import { DarkTheme, type Theme } from 'expo-router';
+import { DefaultTheme, type Theme } from 'expo-router';
 
-// Okrika madras (Injiri) cloth on a Niger Delta night: deep indigo surfaces,
-// a madder red accent and a river-sky blue, the three colours of the stripe.
+// Light theme: soft sand background, mocha for text and buttons, watermelon pink
+// for the accents (story rings, the stripe, clan tags).
 export const colors = {
-  background: '#121528',
-  surface: '#1C2038',
-  border: '#2C3150',
-  text: '#EEEAF6',
-  muted: '#9A98B5',
-  primary: '#C93D63',
+  background: '#F0E5DB',
+  surface: '#E4D5C6',
+  border: '#D2BFAE',
+  text: '#2E2B1A',
+  muted: '#6B6650',
+  primary: '#474329',
   primaryText: '#FFFFFF',
-  sky: '#7FB0E0',
-  danger: '#FF8A70',
+  // Watermelon pink for decoration, darkened a touch where it's used as text so it stays readable.
+  accent: '#FC75B4',
+  sky: '#D9468C',
+  danger: '#B3261E',
 };
 
 /** Bricolage Grotesque, loaded in the root layout. One family for everything. */
@@ -27,9 +29,9 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 /** Navigation theme so headers, tab bar and screen backgrounds match. */
 export const navigationTheme: Theme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     primary: colors.primary,
     background: colors.background,
     card: colors.background,

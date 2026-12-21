@@ -2,18 +2,18 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colors } from '@/lib/theme';
 
-// One repeat of an Injiri madras check, read as a single row of bands.
+// One repeat of a madras check, read as a single row of bands.
 const BANDS: { color: string; flex: number }[] = [
   { color: colors.primary, flex: 6 },
   { color: colors.background, flex: 1 },
-  { color: colors.sky, flex: 2 },
+  { color: colors.accent, flex: 2 },
   { color: colors.background, flex: 1 },
   { color: colors.primary, flex: 2 },
   { color: colors.text, flex: 1 },
   { color: colors.primary, flex: 2 },
   { color: colors.background, flex: 1 },
-  { color: colors.sky, flex: 4 },
-  { color: '#3B3F8F', flex: 3 },
+  { color: colors.accent, flex: 4 },
+  { color: colors.muted, flex: 3 },
 ];
 
 /** A thin madras band. The app's one decorative mark, used sparingly. */
