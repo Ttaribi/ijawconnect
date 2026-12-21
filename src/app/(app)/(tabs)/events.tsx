@@ -8,6 +8,7 @@ import { Text } from '@/components/Text';
 import { EventCard } from '@/components/EventCard';
 import { fetchUpcomingEvents } from '@/lib/events';
 import { fetchMetros } from '@/lib/profiles';
+import { centered, columns, useWide } from '@/lib/layout';
 import { colors, spacing } from '@/lib/theme';
 import type { EventItem, Metro } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
@@ -31,6 +32,7 @@ function buildSections(events: EventItem[], metros: Metro[], myMetro: string | n
 }
 
 export default function Events() {
+  const wide = useWide();
   const { profile } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [metros, setMetros] = useState<Metro[]>([]);
@@ -82,7 +84,7 @@ export default function Events() {
         sections={sections}
         keyExtractor={(e) => e.id}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingBottom: spacing.xl }}
+        contentContainerStyle={[{ paddingBottom: spacing.xl }, wide && centered(columns.feed)]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

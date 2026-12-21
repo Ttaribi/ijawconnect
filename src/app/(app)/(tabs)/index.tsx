@@ -6,6 +6,7 @@ import { Text } from '@/components/Text';
 
 import { Avatar } from '@/components/ui';
 import { fetchMembersInMetro, fetchMetros } from '@/lib/profiles';
+import { centered, columns, useWide } from '@/lib/layout';
 import { colors, spacing } from '@/lib/theme';
 import type { Metro, Profile } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
@@ -13,6 +14,7 @@ import { useAuth } from '@/providers/AuthProvider';
 const openProfile = (id: string) => router.push({ pathname: '/profile/[id]', params: { id } });
 
 export default function Home() {
+  const wide = useWide();
   const { session, profile } = useAuth();
   const [metros, setMetros] = useState<Metro[]>([]);
   const [members, setMembers] = useState<Profile[]>([]);
@@ -46,6 +48,7 @@ export default function Home() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
+      contentContainerStyle={wide ? [centered(columns.feed), { paddingTop: spacing.lg }] : undefined}
       data={members}
       keyExtractor={(p) => p.id}
       refreshControl={

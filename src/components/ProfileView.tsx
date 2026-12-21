@@ -27,27 +27,20 @@ export function ProfileView({
   metroName,
   friendCount = 0,
   actions,
+  wide = false,
 }: {
   profile: ProfileWithLinks;
   metroName: string | null;
   friendCount?: number;
   actions?: ReactNode;
+  /** Desktop web layout: big photo on the left, username, buttons and stats on the right. */
+  wide?: boolean;
 }) {
   const family = [profile.family_town, profile.family_state].filter(Boolean).join(', ');
+  const city = metroName?.split(' & ')[0] ?? null;
 
-  return (
-    <View>
-      <Stripe height={4} repeats={4} style={{ marginBottom: spacing.md }} />
-      <View style={s.top}>
-        <Avatar url={profile.avatar_url} name={profile.display_name} size={88} />
-        <View style={s.stats}>
-          <Stat value={String(friendCount)} label="Friends" />
-          <Stat value={profile.clan ?? '—'} label="Clan" />
-          <Stat value={metroName?.split(' & ')[0] ?? '—'} label="City" />
-        </View>
-      </View>
-
-      <Text style={s.name}>{profile.display_name}</Text>
+  const details = (
+    <>
       {profile.bio ? <Text style={s.bio}>{profile.bio}</Text> : null}
       {profile.occupation ? (
         <Text style={s.meta}>
@@ -64,41 +57,102 @@ export function ProfileView({
           <FontAwesome6 name="location-dot" size={13} color={colors.muted} /> Family from {family}, Nigeria
         </Text>
       ) : null}
+      <Socials profile={profile} />
+    </>
+  );
 
-      {profile.social_links.length > 0 ? (
-        <View style={s.socials}>
-          {SOCIAL_PLATFORMS.filter((p) => profile.social_links.some((l) => l.platform === p.id)).map((p) => {
-            const handle = profile.social_links.find((l) => l.platform === p.id)!.handle;
-            return (
-              <Pressable
-                key={p.id}
-                accessibilityRole="link"
-                accessibilityLabel={`${p.label} @${handle}`}
-                onPress={() => Linking.openURL(p.url(handle))}
-                style={s.socialButton}
-              >
-                <FontAwesome6 name={SOCIAL_ICONS[p.id]} size={18} color={colors.text} />
-              </Pressable>
-            );
-          })}
+  const interests =
+    profile.interests.length > 0 ? (
+      <View style={s.section}>
+        <Text style={s.heading}>Interests</Text>
+        <View style={s.tags}>
+          {profile.interests.map((i) => (
+            <Text key={i} style={s.tag}>
+              {i}
+            </Text>
+          ))}
         </View>
-      ) : null}
+      </View>
+    ) : null;
+
+  if (wide) {
+    return (
+      <View>
+        <Stripe height={4} repeats={6} style={{ marginBottom: spacing.xl }} />
+        <View style={s.wideTop}>
+          <View style={s.wideAvatar}>
+            <Avatar url={profile.avatar_url} name={profile.display_name} size={150} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={s.wideNameRow}>
+              <Text style={s.wideUsername}>{profile.username}</Text>
+              {actions ? <View style={s.wideActions}>{actions}</View> : null}
+            </View>
+            <View style={s.wideStats}>
+              <InlineStat value={String(friendCount)} label={friendCount === 1 ? 'friend' : 'friends'} />
+              {profile.clan ? <InlineStat value={profile.clan} label="clan" /> : null}
+              {city ? <InlineStat value={city} label="" /> : null}
+            </View>
+            <Text style={[s.name, { marginTop: 0 }]}>{profile.display_name}</Text>
+            {details}
+          </View>
+        </View>
+        {interests}
+      </View>
+    );
+  }
+
+  return (
+    <View>
+      <Stripe height={4} repeats={4} style={{ marginBottom: spacing.md }} />
+      <View style={s.top}>
+        <Avatar url={profile.avatar_url} name={profile.display_name} size={88} />
+        <View style={s.stats}>
+          <Stat value={String(friendCount)} label="Friends" />
+          <Stat value={profile.clan ?? '—'} label="Clan" />
+          <Stat value={metroName?.split(' & ')[0] ?? '—'} label="City" />
+        </View>
+      </View>
+
+      <Text style={s.name}>{profile.display_name}</Text>
+      {details}
 
       {actions ? <View style={s.actions}>{actions}</View> : null}
 
-      {profile.interests.length > 0 ? (
-        <View style={s.section}>
-          <Text style={s.heading}>Interests</Text>
-          <View style={s.tags}>
-            {profile.interests.map((i) => (
-              <Text key={i} style={s.tag}>
-                {i}
-              </Text>
-            ))}
-          </View>
-        </View>
-      ) : null}
+      {interests}
     </View>
+  );
+}
+
+function Socials({ profile }: { profile: ProfileWithLinks }) {
+  if (profile.social_links.length === 0) return null;
+  return (
+    <View style={s.socials}>
+      {SOCIAL_PLATFORMS.filter((p) => profile.social_links.some((l) => l.platform === p.id)).map((p) => {
+        const handle = profile.social_links.find((l) => l.platform === p.id)!.handle;
+        return (
+          <Pressable
+            key={p.id}
+            accessibilityRole="link"
+            accessibilityLabel={`${p.label} @${handle}`}
+            onPress={() => Linking.openURL(p.url(handle))}
+            style={s.socialButton}
+          >
+            <FontAwesome6 name={SOCIAL_ICONS[p.id]} size={18} color={colors.text} />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** "12 friends", Instagram desktop style: bold value, plain label, on one line. */
+function InlineStat({ value, label }: { value: string; label: string }) {
+  return (
+    <Text style={s.inlineStat}>
+      <Text style={{ fontWeight: '700' }}>{value}</Text>
+      {label ? ` ${label}` : ''}
+    </Text>
   );
 }
 
@@ -136,6 +190,13 @@ export function ActionButton({
 }
 
 const s = StyleSheet.create({
+  wideTop: { flexDirection: 'row', alignItems: 'flex-start' },
+  wideAvatar: { width: 290, alignItems: 'center', paddingRight: spacing.lg },
+  wideNameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.md },
+  wideUsername: { fontSize: 22, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
+  wideActions: { flexDirection: 'row', gap: spacing.sm, flexGrow: 1, maxWidth: 460 },
+  wideStats: { flexDirection: 'row', gap: spacing.xl, marginBottom: spacing.md },
+  inlineStat: { fontSize: 16, color: colors.text },
   top: { flexDirection: 'row', alignItems: 'center' },
   stats: { flex: 1, flexDirection: 'row', marginLeft: spacing.md },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },

@@ -8,6 +8,7 @@ import { Text } from '@/components/Text';
 import { Avatar } from '@/components/ui';
 import { formatChatTime, plural } from '@/lib/format';
 import { conversationTitle, fetchConversations, fetchDiscoverable } from '@/lib/messages';
+import { centered, columns, useWide } from '@/lib/layout';
 import { colors, spacing } from '@/lib/theme';
 import type { Conversation } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
@@ -18,6 +19,7 @@ type Row = { type: 'conversation'; c: Conversation } | { type: 'heading'; title:
 const openChat = (id: string) => router.push({ pathname: '/chat/[id]', params: { id } });
 
 export default function Messages() {
+  const wide = useWide();
   const { session, profile } = useAuth();
   const myId = session?.user.id ?? '';
   const [tab, setTab] = useState<Tab>('chats');
@@ -80,7 +82,7 @@ export default function Messages() {
           ),
         }}
       />
-      <View style={s.segment}>
+      <View style={[s.segment, wide && { alignSelf: 'center', width: columns.feed - 2 * spacing.md }]}>
         {(['chats', 'channels'] as Tab[]).map((t) => (
           <Pressable
             key={t}
@@ -95,6 +97,7 @@ export default function Messages() {
       </View>
       <FlatList
         style={{ backgroundColor: colors.background }}
+        contentContainerStyle={wide ? centered(columns.feed) : undefined}
         data={rows}
         keyExtractor={(r) => (r.type === 'heading' ? r.key : r.c.id)}
         refreshControl={

@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { Text } from '@/components/Text';
 
 import { ActionButton, ProfileView } from '@/components/ProfileView';
+import { columns, useWide } from '@/lib/layout';
 import { getOrCreateDm } from '@/lib/messages';
 import { fetchMetros, fetchProfile } from '@/lib/profiles';
 import { colors, spacing } from '@/lib/theme';
@@ -15,6 +16,7 @@ export default function ProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const isMe = session?.user.id === id;
+  const wide = useWide();
 
   async function message() {
     try {
@@ -47,7 +49,13 @@ export default function ProfileScreen() {
   }, [id]);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.md }}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={[
+        { padding: spacing.md },
+        wide && { width: '100%', maxWidth: columns.profile, alignSelf: 'center', paddingTop: spacing.xl },
+      ]}
+    >
       <Stack.Screen options={{ title: profile ? `@${profile.username}` : '' }} />
       {state === 'loading' && <ActivityIndicator color={colors.primary} />}
       {state === 'missing' && <Text style={{ color: colors.muted }}>This profile isn't available.</Text>}
@@ -56,6 +64,7 @@ export default function ProfileScreen() {
         <ProfileView
           profile={profile}
           metroName={metroName}
+          wide={wide}
           actions={isMe ? undefined : <ActionButton title="Message" primary onPress={message} />}
         />
       )}

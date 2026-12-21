@@ -1,10 +1,12 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 
+import { SideNav } from '@/components/SideNav';
 import { Stripe } from '@/components/Stripe';
 import { Text } from '@/components/Text';
 
+import { useWide } from '@/lib/layout';
 import { colors, fonts } from '@/lib/theme';
 
 /** Left-aligned wordmark with the madras band under it, Instagram style. */
@@ -18,11 +20,15 @@ function Wordmark() {
 }
 
 export default function TabsLayout() {
+  // On a wide web window the tabs become a side menu and the wordmark moves into it.
+  const wide = useWide();
   return (
     <Tabs
+      tabBar={wide ? (props) => <SideNav {...props} /> : undefined}
       screenOptions={{
-        headerShadowVisible: false,
+        tabBarPosition: wide ? 'left' : 'bottom',
         headerTitleAlign: 'center',
+        headerShadowVisible: false,
         tabBarShowLabel: false,
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.muted,
@@ -32,6 +38,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'IjawConnect',
+          headerShown: !wide,
           headerTitleAlign: 'left',
           headerTitle: () => <Wordmark />,
           tabBarAccessibilityLabel: 'Home',
@@ -59,6 +66,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="me"
         options={{
+          title: 'Profile',
           tabBarAccessibilityLabel: 'Your profile',
           tabBarIcon: ({ color, size }) => <FontAwesome6 name="user" size={size - 2} color={color} />,
         }}
