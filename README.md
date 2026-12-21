@@ -7,8 +7,8 @@ This is the first slice of the first version: sign-in, profile setup and browsin
 ## What's in this slice
 
 - Email and password sign-in and sign-up (Supabase Auth)
-- Profile setup: photo, name, bio, home city, where in Nigeria your family is from (state, town, clan), interests and links to Instagram, TikTok, X, Snapchat and LinkedIn
-- Home screen listing members in your city, and a profile page for each member
+- Profile setup: username, photo, name, bio, home city, where in Nigeria your family is from (state, town, clan), interests and links to Instagram, TikTok, X, Snapchat and LinkedIn
+- Instagram-style layout: Home and Profile tabs, a "New in your city" row, and profile pages with stats, bio, social icons and action buttons
 - Edit profile
 
 Coming next, per the product plan: friends, direct messages and group chats, communities and city channels, events with area notifications, the phrase picker, quiz duels, word of the day, streaks and the culture feed.
@@ -41,7 +41,8 @@ src/app/                 screens (Expo Router)
   _layout.tsx            auth gate: sign-in → profile setup → app
   (auth)/sign-in.tsx
   onboarding.tsx         first-time profile setup
-  (app)/index.tsx        home: your profile + members in your city
+  (app)/(tabs)/index.tsx home: new members row + members in your city
+  (app)/(tabs)/me.tsx    your profile
   (app)/profile/[id].tsx a member's profile
   (app)/edit-profile.tsx
 src/components/          shared UI and the profile form

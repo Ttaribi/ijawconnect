@@ -32,8 +32,8 @@ export default function ProfileScreen() {
   }, [id]);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg }}>
-      <Stack.Screen options={{ title: profile?.display_name ?? 'Profile' }} />
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.md }}>
+      <Stack.Screen options={{ title: profile ? `@${profile.username}` : '' }} />
       {state === 'loading' && <ActivityIndicator color={colors.primary} />}
       {state === 'missing' && <Text style={{ color: colors.muted }}>This profile isn't available.</Text>}
       {state === 'error' && <Text style={{ color: colors.danger }}>Couldn't load this profile. Try again.</Text>}

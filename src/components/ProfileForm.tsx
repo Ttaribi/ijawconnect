@@ -22,6 +22,7 @@ export function ProfileForm({
   onSaved: () => void;
 }) {
   const [metros, setMetros] = useState<Metro[]>([]);
+  const [username, setUsername] = useState(initial?.username ?? '');
   const [displayName, setDisplayName] = useState(initial?.display_name ?? '');
   const [bio, setBio] = useState(initial?.bio ?? '');
   const [avatarUrl, setAvatarUrl] = useState(initial?.avatar_url ?? null);
@@ -64,12 +65,17 @@ export function ProfileForm({
   }
 
   async function submit() {
+    const handle = username.trim().toLowerCase().replace(/^@/, '');
+    if (!/^[a-z0-9._]{3,30}$/.test(handle)) {
+      return Alert.alert('Pick a username', 'Use 3 to 30 lowercase letters, numbers, dots or underscores.');
+    }
     if (!displayName.trim()) return Alert.alert('Add your name', 'Your name is how other members find you.');
     if (!metroId) return Alert.alert('Pick your city', 'Choose where you are based so you can find people nearby.');
 
     setSaving(true);
     try {
       await saveProfile(userId, {
+        username: handle,
         display_name: displayName.trim(),
         bio: bio.trim() || null,
         avatar_url: avatarUrl,
@@ -83,7 +89,11 @@ export function ProfileForm({
       });
       onSaved();
     } catch (e: any) {
-      Alert.alert('Could not save your profile', e.message ?? String(e));
+      const taken = e.code === '23505' && String(e.message).includes('username');
+      Alert.alert(
+        taken ? 'Username taken' : 'Could not save your profile',
+        taken ? 'Someone already has that username. Try another one.' : (e.message ?? String(e)),
+      );
     } finally {
       setSaving(false);
     }
@@ -104,6 +114,14 @@ export function ProfileForm({
           </Text>
         </Pressable>
 
+        <Field
+          label="Username"
+          value={username}
+          onChangeText={(t) => setUsername(t.toLowerCase().replace(/\s/g, ''))}
+          autoCapitalize="none"
+          autoCorrect={false}
+          placeholder="e.g. tamuno.b"
+        />
         <Field label="Name" value={displayName} onChangeText={setDisplayName} placeholder="What people call you" />
         <Field
           label="Bio"

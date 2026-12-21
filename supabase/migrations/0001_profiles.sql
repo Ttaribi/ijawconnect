@@ -19,6 +19,8 @@ insert into public.metros (id, name, country, sort_order) values
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
+  -- Public @handle: lowercase letters, numbers, dots and underscores
+  username text not null unique check (username ~ '^[a-z0-9._]{3,30}$'),
   display_name text not null check (char_length(display_name) between 1 and 60),
   bio text check (char_length(bio) <= 300),
   avatar_url text,
