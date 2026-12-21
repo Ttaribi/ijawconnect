@@ -24,6 +24,24 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="events"
+        options={{
+          title: 'Events',
+          headerTitleStyle: { fontWeight: '700', color: colors.text },
+          tabBarAccessibilityLabel: 'Events',
+          tabBarIcon: ({ color, size }) => <FontAwesome6 name="calendar" size={size - 2} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="messages"
+        options={{
+          title: 'Messages',
+          headerTitleStyle: { fontWeight: '700', color: colors.text },
+          tabBarAccessibilityLabel: 'Messages',
+          tabBarIcon: ({ color, size }) => <FontAwesome6 name="paper-plane" size={size - 2} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="me"
         options={{
           tabBarAccessibilityLabel: 'Your profile',

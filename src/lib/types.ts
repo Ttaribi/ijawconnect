@@ -27,3 +27,35 @@ export type Profile = {
 };
 
 export type ProfileWithLinks = Profile & { social_links: SocialLink[] };
+
+export type MemberSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
+
+export type Conversation = {
+  id: string;
+  is_group: boolean;
+  name: string | null;
+  last_message_at: string;
+  members: MemberSummary[];
+  last_message: { body: string; sender_id: string; created_at: string } | null;
+};
+
+export type Message = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+export type RsvpStatus = 'going' | 'interested';
+
+export type EventItem = {
+  id: string;
+  organizer_id: string;
+  metro_id: string;
+  title: string;
+  description: string | null;
+  venue: string;
+  starts_at: string;
+  going_count: number;
+};

@@ -1,0 +1,78 @@
+import { supabase } from './supabase';
+import type { EventItem, MemberSummary, RsvpStatus } from './types';
+
+const toEvent = (e: any): EventItem => ({
+  id: e.id,
+  organizer_id: e.organizer_id,
+  metro_id: e.metro_id,
+  title: e.title,
+  description: e.description,
+  venue: e.venue,
+  starts_at: e.starts_at,
+  going_count: e.going?.[0]?.count ?? 0,
+});
+
+/** Upcoming events everywhere, soonest first. */
+export async function fetchUpcomingEvents(): Promise<EventItem[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .select('*, going:event_rsvps(count)')
+    .eq('going.status', 'going')
+    .gte('starts_at', new Date(Date.now() - 6 * 3600 * 1000).toISOString())
+    .order('starts_at')
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []).map(toEvent);
+}
+
+export type EventDetail = EventItem & {
+  organizer: MemberSummary | null;
+  attendees: (MemberSummary & { status: RsvpStatus })[];
+};
+
+export async function fetchEvent(id: string): Promise<EventDetail | null> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(
+      `*, organizer:profiles!events_organizer_id_fkey(id, username, display_name, avatar_url),
+       event_rsvps(status, profiles(id, username, display_name, avatar_url))`,
+    )
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const e: any = data;
+  const attendees = (e.event_rsvps ?? [])
+    .filter((r: any) => r.profiles)
+    .map((r: any) => ({ ...r.profiles, status: r.status }));
+  return {
+    ...toEvent(e),
+    going_count: attendees.filter((a: any) => a.status === 'going').length,
+    organizer: e.organizer ?? null,
+    attendees,
+  };
+}
+
+export async function createEvent(input: {
+  organizer_id: string;
+  metro_id: string;
+  title: string;
+  description: string | null;
+  venue: string;
+  starts_at: string;
+}): Promise<string> {
+  const { data, error } = await supabase.from('events').insert(input).select('id').single();
+  if (error) throw error;
+  return data.id;
+}
+
+/** Set the member's RSVP, or clear it with null. */
+export async function setRsvp(eventId: string, userId: string, status: RsvpStatus | null): Promise<void> {
+  if (status === null) {
+    const { error } = await supabase.from('event_rsvps').delete().eq('event_id', eventId).eq('user_id', userId);
+    if (error) throw error;
+    return;
+  }
+  const { error } = await supabase.from('event_rsvps').upsert({ event_id: eventId, user_id: userId, status });
+  if (error) throw error;
+}

@@ -1,14 +1,27 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Text } from 'react-native';
 
-import { ProfileView } from '@/components/ProfileView';
+import { ActionButton, ProfileView } from '@/components/ProfileView';
+import { getOrCreateDm } from '@/lib/messages';
 import { fetchMetros, fetchProfile } from '@/lib/profiles';
 import { colors, spacing } from '@/lib/theme';
 import type { ProfileWithLinks } from '@/lib/types';
+import { useAuth } from '@/providers/AuthProvider';
 
 export default function ProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
+  const isMe = session?.user.id === id;
+
+  async function message() {
+    try {
+      const conversationId = await getOrCreateDm(id);
+      router.push({ pathname: '/chat/[id]', params: { id: conversationId } });
+    } catch (e: any) {
+      Alert.alert('Could not open chat', e.message ?? String(e));
+    }
+  }
   const [profile, setProfile] = useState<ProfileWithLinks | null>(null);
   const [metroName, setMetroName] = useState<string | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
@@ -37,7 +50,13 @@ export default function ProfileScreen() {
       {state === 'loading' && <ActivityIndicator color={colors.primary} />}
       {state === 'missing' && <Text style={{ color: colors.muted }}>This profile isn't available.</Text>}
       {state === 'error' && <Text style={{ color: colors.danger }}>Couldn't load this profile. Try again.</Text>}
-      {state === 'ready' && profile && <ProfileView profile={profile} metroName={metroName} />}
+      {state === 'ready' && profile && (
+        <ProfileView
+          profile={profile}
+          metroName={metroName}
+          actions={isMe ? undefined : <ActionButton title="Message" primary onPress={message} />}
+        />
+      )}
     </ScrollView>
   );
 }
