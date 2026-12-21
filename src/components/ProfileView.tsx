@@ -105,7 +105,8 @@ export function ProfileView({
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={s.stat}>
-      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
+      {/* Long values like "Houston" or "Kalabari" step down a size so they fit on web too. */}
+      <Text style={[s.statValue, value.length > 6 && { fontSize: 15 }]} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
       <Text style={s.statLabel}>{label}</Text>
@@ -138,7 +139,7 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center' },
   stats: { flex: 1, flexDirection: 'row', marginLeft: spacing.md },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
-  statValue: { fontSize: 19, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
+  statValue: { fontSize: 19, lineHeight: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
   statLabel: { fontSize: 13, color: colors.muted, marginTop: 2 },
   name: { fontSize: 20, fontWeight: '800', color: colors.text, letterSpacing: -0.3, marginTop: spacing.md },
   bio: { fontSize: 15, color: colors.text, marginTop: 4, lineHeight: 20 },
