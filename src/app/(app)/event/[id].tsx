@@ -1,7 +1,9 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { ActionButton } from '@/components/ProfileView';
 import { Avatar } from '@/components/ui';
@@ -75,7 +77,7 @@ export default function EventScreen() {
         <FontAwesome6 name="location-dot" size={15} color={colors.primary} />
         <Text style={s.info}>
           {event.venue}
-          {cityName ? ` · ${cityName}` : ''}
+          {cityName ? `, ${cityName}` : ''}
         </Text>
       </View>
       {event.organizer ? (
@@ -99,7 +101,7 @@ export default function EventScreen() {
       {event.description ? <Text style={s.description}>{event.description}</Text> : null}
 
       <Text style={s.heading}>
-        {going.length} going{interested.length > 0 ? ` · ${interested.length} interested` : ''}
+        {going.length} going{interested.length > 0 ? `, ${interested.length} interested` : ''}
       </Text>
       {going.length === 0 ? <Text style={s.muted}>Be the first to say you're going.</Text> : null}
       {going.map((a) => (

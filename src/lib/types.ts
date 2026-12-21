@@ -22,6 +22,8 @@ export type Profile = {
   family_state: string | null;
   family_town: string | null;
   clan: string | null;
+  university: string | null;
+  occupation: string | null;
   interests: string[];
   visibility: 'members' | 'friends';
 };

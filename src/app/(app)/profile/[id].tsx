@@ -1,6 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { ActionButton, ProfileView } from '@/components/ProfileView';
 import { getOrCreateDm } from '@/lib/messages';

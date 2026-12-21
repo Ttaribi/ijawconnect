@@ -1,13 +1,6 @@
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+
+import { Text, TextInput } from '@/components/Text';
 
 import { colors, spacing } from '@/lib/theme';
 

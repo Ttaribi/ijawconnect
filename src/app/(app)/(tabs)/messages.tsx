@@ -1,7 +1,9 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { Avatar } from '@/components/ui';
 import { formatChatTime, plural } from '@/lib/format';
@@ -189,11 +191,9 @@ const s = StyleSheet.create({
   segmentText: { fontSize: 14, fontWeight: '600', color: colors.muted },
   segmentTextOn: { color: colors.text },
   heading: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
-    color: colors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    color: colors.text,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.xs,

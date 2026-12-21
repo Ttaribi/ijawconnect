@@ -1,6 +1,8 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { dayOfMonth, formatEventDate, monthShort } from '@/lib/format';
 import { colors, spacing } from '@/lib/theme';
@@ -26,7 +28,7 @@ export function EventCard({ event, cityName }: { event: EventItem; cityName: str
         </Text>
         <Text style={s.meta} numberOfLines={1}>
           <FontAwesome6 name="location-dot" size={12} color={colors.muted} /> {event.venue}
-          {cityName ? ` · ${cityName}` : ''}
+          {cityName ? `, ${cityName}` : ''}
         </Text>
         {event.going_count > 0 ? (
           <Text style={s.going}>
@@ -57,8 +59,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   month: { fontSize: 12, fontWeight: '700', color: colors.primary },
-  day: { fontSize: 22, fontWeight: '700', color: colors.text },
-  title: { fontSize: 16, fontWeight: '700', color: colors.text },
+  day: { fontSize: 24, fontWeight: '800', color: colors.text, lineHeight: 26 },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text, letterSpacing: -0.2 },
   meta: { fontSize: 13, color: colors.muted, marginTop: 3 },
   going: { fontSize: 13, color: colors.primary, fontWeight: '600', marginTop: 6 },
 });

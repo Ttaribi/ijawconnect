@@ -1,7 +1,9 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { EventCard } from '@/components/EventCard';
 import { fetchUpcomingEvents } from '@/lib/events';
@@ -123,11 +125,9 @@ export default function Events() {
 const s = StyleSheet.create({
   sectionHeader: { paddingHorizontal: spacing.md, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   allRegions: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
     marginBottom: spacing.sm,
     paddingTop: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,

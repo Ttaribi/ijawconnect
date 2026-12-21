@@ -1,7 +1,21 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 
-import { colors } from '@/lib/theme';
+import { Stripe } from '@/components/Stripe';
+import { Text } from '@/components/Text';
+
+import { colors, fonts } from '@/lib/theme';
+
+/** Left-aligned wordmark with the madras band under it, Instagram style. */
+function Wordmark() {
+  return (
+    <View accessibilityRole="header">
+      <Text style={{ fontFamily: fonts.extrabold, fontSize: 26, letterSpacing: -0.8, color: colors.text }}>IjawConnect</Text>
+      <Stripe height={3} repeats={1} style={{ width: 64, marginTop: 2 }} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   return (
@@ -18,7 +32,8 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'IjawConnect',
-          headerTitleStyle: { fontWeight: '700', color: colors.primary },
+          headerTitleAlign: 'left',
+          headerTitle: () => <Wordmark />,
           tabBarAccessibilityLabel: 'Home',
           tabBarIcon: ({ color, size }) => <FontAwesome6 name="house" size={size - 2} color={color} />,
         }}
@@ -27,7 +42,7 @@ export default function TabsLayout() {
         name="events"
         options={{
           title: 'Events',
-          headerTitleStyle: { fontWeight: '700', color: colors.text },
+          headerTitleStyle: { fontFamily: fonts.bold, fontSize: 19, color: colors.text },
           tabBarAccessibilityLabel: 'Events',
           tabBarIcon: ({ color, size }) => <FontAwesome6 name="calendar" size={size - 2} color={color} />,
         }}
@@ -36,7 +51,7 @@ export default function TabsLayout() {
         name="messages"
         options={{
           title: 'Messages',
-          headerTitleStyle: { fontWeight: '700', color: colors.text },
+          headerTitleStyle: { fontFamily: fonts.bold, fontSize: 19, color: colors.text },
           tabBarAccessibilityLabel: 'Messages',
           tabBarIcon: ({ color, size }) => <FontAwesome6 name="paper-plane" size={size - 2} color={color} />,
         }}

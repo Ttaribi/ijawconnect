@@ -27,7 +27,7 @@ Coming next, per the product plan: friends, push notifications for events, the p
 ## Set up
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In the Supabase dashboard, open **SQL Editor** and run each file in `supabase/migrations/` in order (`0001_profiles.sql`, `0002_messages_events.sql`, then `0003_channels_communities.sql`). This creates the tables, the city list, security rules, the `avatars` photo bucket, chat functions and live message delivery.
+2. In the Supabase dashboard, open **SQL Editor** and run each file in `supabase/migrations/` in order (`0001_profiles.sql`, `0002_messages_events.sql`, `0003_channels_communities.sql`, then `0004_profile_work_school.sql`). This creates the tables, the city list, security rules, the `avatars` photo bucket, chat functions and live message delivery.
 3. Copy `.env.example` to `.env` and fill in your project URL and publishable key from **Project Settings > API**.
 4. Install and run:
 

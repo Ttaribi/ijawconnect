@@ -1,7 +1,10 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+
+import { Stripe } from '@/components/Stripe';
 import { Avatar } from '@/components/ui';
 import { SOCIAL_PLATFORMS } from '@/lib/options';
 import { colors, spacing } from '@/lib/theme';
@@ -34,6 +37,7 @@ export function ProfileView({
 
   return (
     <View>
+      <Stripe height={4} repeats={4} style={{ marginBottom: spacing.md }} />
       <View style={s.top}>
         <Avatar url={profile.avatar_url} name={profile.display_name} size={88} />
         <View style={s.stats}>
@@ -45,6 +49,16 @@ export function ProfileView({
 
       <Text style={s.name}>{profile.display_name}</Text>
       {profile.bio ? <Text style={s.bio}>{profile.bio}</Text> : null}
+      {profile.occupation ? (
+        <Text style={s.meta}>
+          <FontAwesome6 name="briefcase" size={13} color={colors.muted} /> {profile.occupation}
+        </Text>
+      ) : null}
+      {profile.university ? (
+        <Text style={s.meta}>
+          <FontAwesome6 name="graduation-cap" size={13} color={colors.muted} /> {profile.university}
+        </Text>
+      ) : null}
       {family ? (
         <Text style={s.meta}>
           <FontAwesome6 name="location-dot" size={13} color={colors.muted} /> Family from {family}, Nigeria
@@ -124,9 +138,9 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center' },
   stats: { flex: 1, flexDirection: 'row', marginLeft: spacing.md },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
-  statValue: { fontSize: 17, fontWeight: '700', color: colors.text },
+  statValue: { fontSize: 19, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
   statLabel: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  name: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.md },
+  name: { fontSize: 20, fontWeight: '800', color: colors.text, letterSpacing: -0.3, marginTop: spacing.md },
   bio: { fontSize: 15, color: colors.text, marginTop: 4, lineHeight: 20 },
   meta: { fontSize: 14, color: colors.muted, marginTop: 6 },
   socials: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
@@ -144,7 +158,7 @@ const s = StyleSheet.create({
   actionSecondary: { backgroundColor: colors.surface },
   actionText: { fontSize: 15, fontWeight: '600' },
   section: { marginTop: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  heading: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', marginBottom: spacing.sm },
+  heading: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: spacing.sm },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tag: {
     backgroundColor: colors.surface,

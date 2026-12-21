@@ -7,10 +7,10 @@ export function formatTime(d: Date): string {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-/** "Sat, Jan 17 · 7:00 PM" */
+/** "Sat, Jan 17, 7:00 PM" */
 export function formatEventDate(iso: string): string {
   const d = new Date(iso);
-  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()} · ${formatTime(d)}`;
+  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${formatTime(d)}`;
 }
 
 export function monthShort(iso: string): string {

@@ -5,7 +5,7 @@ import { Alert, Pressable, ScrollView } from 'react-native';
 
 import { ActionButton, ProfileView } from '@/components/ProfileView';
 import { fetchMetros } from '@/lib/profiles';
-import { colors, spacing } from '@/lib/theme';
+import { colors, fonts, spacing } from '@/lib/theme';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function MyProfile() {
@@ -33,7 +33,7 @@ export default function MyProfile() {
         options={{
           title: `@${profile.username}`,
           headerShown: true,
-          headerTitleStyle: { fontWeight: '700', color: colors.text },
+          headerTitleStyle: { fontFamily: fonts.bold, fontSize: 19, color: colors.text },
           headerRight: () => (
             <Pressable onPress={openMenu} accessibilityRole="button" accessibilityLabel="Menu" style={{ paddingHorizontal: spacing.md }}>
               <FontAwesome6 name="bars" size={20} color={colors.text} />
