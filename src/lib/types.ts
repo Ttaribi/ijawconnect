@@ -30,10 +30,19 @@ export type ProfileWithLinks = Profile & { social_links: SocialLink[] };
 
 export type MemberSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
 
+export type ConversationKind = 'dm' | 'group' | 'channel' | 'community';
+
 export type Conversation = {
   id: string;
+  kind: ConversationKind;
   is_group: boolean;
+  is_public: boolean;
   name: string | null;
+  description: string | null;
+  metro_id: string | null;
+  /** Whether the signed-in member has joined. */
+  joined: boolean;
+  member_count: number;
   last_message_at: string;
   members: MemberSummary[];
   last_message: { body: string; sender_id: string; created_at: string } | null;

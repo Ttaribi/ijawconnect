@@ -14,9 +14,10 @@ This is the first slice of the first version: sign-in, profile setup and browsin
 Also included:
 
 - **Messages:** direct messages and group chats with live delivery, a new-message screen to pick people, and a Message button on every profile
+- **Channels:** an open channel for every city (members join their city's automatically), plus communities anyone can create, public or invite-only
 - **Events:** your city's upcoming events first, then every other region below; event pages with Going / Interested, and a form to create events
 
-Coming next, per the product plan: friends, communities and city channels, push notifications for events, the phrase picker, quiz duels, word of the day, streaks and the culture feed.
+Coming next, per the product plan: friends, push notifications for events, the phrase picker, quiz duels, word of the day, streaks and the culture feed.
 
 ## Stack
 
@@ -26,7 +27,7 @@ Coming next, per the product plan: friends, communities and city channels, push 
 ## Set up
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In the Supabase dashboard, open **SQL Editor** and run each file in `supabase/migrations/` in order (`0001_profiles.sql`, then `0002_messages_events.sql`). This creates the tables, the city list, security rules, the `avatars` photo bucket, chat functions and live message delivery.
+2. In the Supabase dashboard, open **SQL Editor** and run each file in `supabase/migrations/` in order (`0001_profiles.sql`, `0002_messages_events.sql`, then `0003_channels_communities.sql`). This creates the tables, the city list, security rules, the `avatars` photo bucket, chat functions and live message delivery.
 3. Copy `.env.example` to `.env` and fill in your project URL and publishable key from **Project Settings > API**.
 4. Install and run:
 

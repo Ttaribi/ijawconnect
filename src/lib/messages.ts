@@ -3,47 +3,96 @@ import type { Conversation, MemberSummary, Message } from './types';
 
 const MEMBER_FIELDS = 'id, username, display_name, avatar_url';
 
-/** The signed-in member's conversations, most recent activity first. */
-export async function fetchConversations(): Promise<Conversation[]> {
+const CONVERSATION_FIELDS = 'id, kind, is_group, is_public, name, description, metro_id, last_message_at';
+
+function toConversation(c: any, myId: string): Conversation {
+  const members: MemberSummary[] = (c.conversation_members ?? []).map((m: any) => m.profiles).filter(Boolean);
+  return {
+    id: c.id,
+    kind: c.kind,
+    is_group: c.is_group,
+    is_public: c.is_public,
+    name: c.name,
+    description: c.description,
+    metro_id: c.metro_id,
+    last_message_at: c.last_message_at,
+    members,
+    member_count: c.member_count?.[0]?.count ?? members.length,
+    joined: members.some((m) => m.id === myId),
+    last_message: c.messages?.[0] ?? null,
+  };
+}
+
+/**
+ * Conversations the signed-in member belongs to, most recent activity first.
+ * Channels and communities only embed a few members; DMs and group chats embed all of them.
+ */
+export async function fetchConversations(myId: string): Promise<Conversation[]> {
   const { data, error } = await supabase
     .from('conversations')
     .select(
-      `id, is_group, name, last_message_at,
+      `${CONVERSATION_FIELDS},
+       mine:conversation_members!inner(user_id),
        conversation_members(profiles(${MEMBER_FIELDS})),
+       member_count:conversation_members(count),
        messages(body, sender_id, created_at)`,
     )
+    .eq('mine.user_id', myId)
     .order('last_message_at', { ascending: false })
     .order('created_at', { referencedTable: 'messages', ascending: false })
-    .limit(1, { referencedTable: 'messages' });
+    .limit(1, { referencedTable: 'messages' })
+    .limit(30, { referencedTable: 'conversation_members' });
   if (error) throw error;
-
-  return (data ?? []).map((c: any) => ({
-    id: c.id,
-    is_group: c.is_group,
-    name: c.name,
-    last_message_at: c.last_message_at,
-    members: c.conversation_members.map((m: any) => m.profiles).filter(Boolean),
-    last_message: c.messages[0] ?? null,
-  }));
+  return (data ?? []).map((c: any) => ({ ...toConversation(c, myId), joined: true }));
 }
 
-export async function fetchConversation(id: string): Promise<Conversation | null> {
+/** Public channels and communities the member hasn't joined yet. */
+export async function fetchDiscoverable(myId: string): Promise<Conversation[]> {
   const { data, error } = await supabase
     .from('conversations')
-    .select(`id, is_group, name, last_message_at, conversation_members(profiles(${MEMBER_FIELDS}))`)
+    .select(`${CONVERSATION_FIELDS}, member_count:conversation_members(count), members:conversation_members(user_id)`)
+    .eq('is_public', true)
+    .order('kind')
+    .order('name');
+  if (error) throw error;
+  return (data ?? [])
+    .filter((c: any) => !(c.members ?? []).some((m: any) => m.user_id === myId))
+    .map((c: any) => toConversation({ ...c, conversation_members: [] }, myId));
+}
+
+export async function fetchConversation(id: string, myId: string): Promise<Conversation | null> {
+  const { data, error } = await supabase
+    .from('conversations')
+    .select(
+      `${CONVERSATION_FIELDS}, conversation_members(profiles(${MEMBER_FIELDS})), member_count:conversation_members(count)`,
+    )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  if (!data) return null;
-  const c: any = data;
-  return {
-    id: c.id,
-    is_group: c.is_group,
-    name: c.name,
-    last_message_at: c.last_message_at,
-    members: c.conversation_members.map((m: any) => m.profiles).filter(Boolean),
-    last_message: null,
-  };
+  return data ? toConversation(data, myId) : null;
+}
+
+export async function joinConversation(id: string): Promise<void> {
+  const { error } = await supabase.rpc('join_conversation', { conv: id });
+  if (error) throw error;
+}
+
+export async function createCommunity(input: {
+  name: string;
+  description: string;
+  isPublic: boolean;
+  metroId: string | null;
+  memberIds: string[];
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('create_community', {
+    community_name: input.name,
+    community_description: input.description,
+    public_community: input.isPublic,
+    community_metro: input.metroId,
+    member_ids: input.memberIds,
+  });
+  if (error) throw error;
+  return data as string;
 }
 
 export async function fetchMessages(conversationId: string): Promise<Message[]> {
@@ -106,6 +155,7 @@ export async function searchMembers(query: string, excludeId: string): Promise<M
 
 /** Title for a conversation: the group name, or the other person's name. */
 export function conversationTitle(c: Conversation, myId: string): string {
+  if (c.kind === 'channel') return `# ${c.name ?? 'channel'}`;
   if (c.is_group) return c.name ?? 'Group chat';
   return c.members.find((m) => m.id !== myId)?.display_name ?? 'Chat';
 }

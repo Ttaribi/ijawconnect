@@ -10,6 +10,7 @@ export default function AppLayout() {
       <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
       <Stack.Screen name="chat/[id]" options={{ title: '' }} />
       <Stack.Screen name="new-message" options={{ title: 'New message', presentation: 'modal' }} />
+      <Stack.Screen name="new-community" options={{ title: 'New community', presentation: 'modal' }} />
       <Stack.Screen name="event/[id]" options={{ title: '' }} />
       <Stack.Screen name="new-event" options={{ title: 'New event', presentation: 'modal' }} />
     </Stack>

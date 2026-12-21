@@ -16,7 +16,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatChatTime } from '@/lib/format';
-import { conversationTitle, fetchConversation, fetchMessages, sendMessage, subscribeToMessages } from '@/lib/messages';
+import {
+  conversationTitle,
+  fetchConversation,
+  fetchMessages,
+  joinConversation,
+  sendMessage,
+  subscribeToMessages,
+} from '@/lib/messages';
 import { colors, spacing } from '@/lib/theme';
 import type { Conversation, Message } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
@@ -35,7 +42,7 @@ export default function Chat() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchConversation(id), fetchMessages(id)])
+    Promise.all([fetchConversation(id, myId), fetchMessages(id)])
       .then(([c, m]) => {
         if (!active) return;
         setConversation(c);
@@ -51,7 +58,7 @@ export default function Chat() {
       active = false;
       unsubscribe();
     };
-  }, [id]);
+  }, [id, myId]);
 
   const names = new Map(conversation?.members.map((m) => [m.id, m.display_name.split(' ')[0]]) ?? []);
 
@@ -70,8 +77,22 @@ export default function Chat() {
     }
   }
 
+  const [joining, setJoining] = useState(false);
+  async function join() {
+    setJoining(true);
+    try {
+      await joinConversation(id);
+      setConversation(await fetchConversation(id, myId));
+    } catch (e: any) {
+      Alert.alert('Could not join', e.message ?? String(e));
+    } finally {
+      setJoining(false);
+    }
+  }
+
   const title = conversation ? conversationTitle(conversation, myId) : '';
-  const subtitle = conversation?.is_group ? `${conversation.members.length} members` : undefined;
+  const subtitle = conversation?.is_group ? `${conversation.member_count} members` : undefined;
+  const canPost = !conversation || conversation.joined;
 
   return (
     <KeyboardAvoidingView
@@ -122,26 +143,42 @@ export default function Chat() {
           }}
         />
       )}
-      <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
-        <TextInput
-          style={s.input}
-          value={draft}
-          onChangeText={setDraft}
-          placeholder="Message…"
-          placeholderTextColor={colors.muted}
-          multiline
-          maxLength={2000}
-        />
-        <Pressable
-          onPress={send}
-          disabled={!draft.trim() || sending}
-          accessibilityRole="button"
-          accessibilityLabel="Send"
-          style={[s.send, (!draft.trim() || sending) && { opacity: 0.4 }]}
-        >
-          <FontAwesome6 name="paper-plane" size={16} color={colors.primaryText} />
-        </Pressable>
-      </View>
+      {canPost ? (
+        <View style={[s.composer, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+          <TextInput
+            style={s.input}
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Message…"
+            placeholderTextColor={colors.muted}
+            multiline
+            maxLength={2000}
+            onKeyPress={(e: any) => {
+              // On web, Enter sends and Shift+Enter adds a new line.
+              if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
+          />
+          <Pressable
+            onPress={send}
+            disabled={!draft.trim() || sending}
+            accessibilityRole="button"
+            accessibilityLabel="Send"
+            style={[s.send, (!draft.trim() || sending) && { opacity: 0.4 }]}
+          >
+            <FontAwesome6 name="paper-plane" size={16} color={colors.primaryText} />
+          </Pressable>
+        </View>
+      ) : (
+        <View style={[s.joinBar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+          {conversation?.description ? <Text style={s.joinDesc}>{conversation.description}</Text> : null}
+          <Pressable onPress={join} disabled={joining} style={[s.joinButton, joining && { opacity: 0.6 }]} accessibilityRole="button">
+            <Text style={s.joinText}>{joining ? 'Joining…' : `Join ${conversation?.kind === 'channel' ? 'channel' : 'community'}`}</Text>
+          </Pressable>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -178,6 +215,15 @@ const s = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
+  joinBar: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  joinDesc: { color: colors.muted, fontSize: 14, textAlign: 'center', marginBottom: spacing.sm },
+  joinButton: { backgroundColor: colors.primary, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  joinText: { color: colors.primaryText, fontWeight: '700', fontSize: 16 },
   send: {
     width: 40,
     height: 40,

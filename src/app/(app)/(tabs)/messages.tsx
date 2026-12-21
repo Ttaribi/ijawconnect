@@ -5,29 +5,39 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 
 import { Avatar } from '@/components/ui';
 import { formatChatTime } from '@/lib/format';
-import { conversationTitle, fetchConversations } from '@/lib/messages';
+import { conversationTitle, fetchConversations, fetchDiscoverable } from '@/lib/messages';
 import { colors, spacing } from '@/lib/theme';
 import type { Conversation } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 
+type Tab = 'chats' | 'channels';
+type Row = { type: 'conversation'; c: Conversation } | { type: 'heading'; title: string; key: string };
+
+const openChat = (id: string) => router.push({ pathname: '/chat/[id]', params: { id } });
+
 export default function Messages() {
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const myId = session?.user.id ?? '';
+  const [tab, setTab] = useState<Tab>('chats');
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [discover, setDiscover] = useState<Conversation[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!myId) return;
     setError(null);
     try {
-      setConversations(await fetchConversations());
+      const [mine, open] = await Promise.all([fetchConversations(myId), fetchDiscoverable(myId)]);
+      setConversations(mine);
+      setDiscover(open);
     } catch (e: any) {
       setError(e.message ?? String(e));
     } finally {
       setLoaded(true);
     }
-  }, []);
+  }, [myId]);
 
   // Reload whenever the tab comes back into view, e.g. after sending a message.
   useFocusEffect(
@@ -36,26 +46,55 @@ export default function Messages() {
     }, [load]),
   );
 
+  const chats = conversations.filter((c) => c.kind === 'dm' || c.kind === 'group');
+  const joined = conversations.filter((c) => c.kind === 'channel' || c.kind === 'community');
+  // Your own city's channel first, then other city channels, then communities.
+  const rank = (c: Conversation) => (c.kind === 'channel' ? (c.metro_id === profile?.metro_id ? 0 : 1) : 2);
+  const toJoin = [...discover].sort((a, b) => rank(a) - rank(b));
+
+  const rows: Row[] =
+    tab === 'chats'
+      ? chats.map((c) => ({ type: 'conversation', c }))
+      : [
+          ...(joined.length ? [{ type: 'heading' as const, title: 'Your channels', key: 'h-joined' }] : []),
+          ...joined.map((c) => ({ type: 'conversation' as const, c })),
+          ...(toJoin.length ? [{ type: 'heading' as const, title: 'Discover', key: 'h-discover' }] : []),
+          ...toJoin.map((c) => ({ type: 'conversation' as const, c })),
+        ];
+
   return (
     <>
       <Stack.Screen
         options={{
           headerRight: () => (
             <Pressable
-              onPress={() => router.push('/new-message')}
+              onPress={() => router.push(tab === 'chats' ? '/new-message' : '/new-community')}
               accessibilityRole="button"
-              accessibilityLabel="New message"
+              accessibilityLabel={tab === 'chats' ? 'New message' : 'Create a community'}
               style={{ paddingHorizontal: spacing.md }}
             >
-              <FontAwesome6 name="pen-to-square" size={20} color={colors.text} />
+              <FontAwesome6 name={tab === 'chats' ? 'pen-to-square' : 'plus'} size={20} color={colors.text} />
             </Pressable>
           ),
         }}
       />
+      <View style={s.segment}>
+        {(['chats', 'channels'] as Tab[]).map((t) => (
+          <Pressable
+            key={t}
+            onPress={() => setTab(t)}
+            style={[s.segmentItem, tab === t && s.segmentOn]}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab === t }}
+          >
+            <Text style={[s.segmentText, tab === t && s.segmentTextOn]}>{t === 'chats' ? 'Chats' : 'Channels'}</Text>
+          </Pressable>
+        ))}
+      </View>
       <FlatList
         style={{ backgroundColor: colors.background }}
-        data={conversations}
-        keyExtractor={(c) => c.id}
+        data={rows}
+        keyExtractor={(r) => (r.type === 'heading' ? r.key : r.c.id)}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -70,56 +109,97 @@ export default function Messages() {
         ListEmptyComponent={
           loaded && !error ? (
             <View style={s.empty}>
-              <FontAwesome6 name="paper-plane" size={40} color={colors.muted} />
-              <Text style={s.emptyTitle}>No messages yet</Text>
-              <Text style={s.muted}>Message someone or start a group chat with your people.</Text>
-              <Pressable style={s.emptyButton} onPress={() => router.push('/new-message')} accessibilityRole="button">
-                <Text style={s.emptyButtonText}>New message</Text>
-              </Pressable>
+              <FontAwesome6 name={tab === 'chats' ? 'paper-plane' : 'hashtag'} size={40} color={colors.muted} />
+              <Text style={s.emptyTitle}>{tab === 'chats' ? 'No messages yet' : 'No channels yet'}</Text>
+              <Text style={s.muted}>
+                {tab === 'chats'
+                  ? 'Message someone or start a group chat with your people.'
+                  : 'Create a community for your clan, school or crew.'}
+              </Text>
             </View>
           ) : undefined
         }
-        renderItem={({ item }) => {
-          const others = item.members.filter((m) => m.id !== myId);
-          const lead = others[0];
-          const preview = item.last_message
-            ? `${item.last_message.sender_id === myId ? 'You: ' : ''}${item.last_message.body}`
-            : item.is_group
-              ? `${item.members.length} members`
-              : 'Say hello';
-          return (
-            <Pressable
-              style={s.row}
-              accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/chat/[id]', params: { id: item.id } })}
-            >
-              {item.is_group ? (
-                <View style={s.groupIcon}>
-                  <FontAwesome6 name="user-group" size={18} color={colors.primary} />
-                </View>
-              ) : (
-                <Avatar url={lead?.avatar_url ?? null} name={lead?.display_name ?? '?'} size={52} />
-              )}
-              <View style={{ flex: 1, marginLeft: spacing.md }}>
-                <Text style={s.name} numberOfLines={1}>
-                  {conversationTitle(item, myId)}
-                </Text>
-                <Text style={s.muted} numberOfLines={1}>
-                  {preview}
-                </Text>
-              </View>
-              {item.last_message ? <Text style={s.time}>{formatChatTime(item.last_message.created_at)}</Text> : null}
-            </Pressable>
-          );
-        }}
+        renderItem={({ item }) =>
+          item.type === 'heading' ? (
+            <Text style={s.heading}>{item.title}</Text>
+          ) : (
+            <ConversationRow c={item.c} myId={myId} />
+          )
+        }
       />
     </>
   );
 }
 
+function ConversationRow({ c, myId }: { c: Conversation; myId: string }) {
+  const lead = c.members.find((m) => m.id !== myId);
+  const isSpace = c.kind === 'channel' || c.kind === 'community';
+  const preview = !c.joined
+    ? c.description ?? `${c.member_count} members`
+    : c.last_message
+      ? `${c.last_message.sender_id === myId ? 'You: ' : ''}${c.last_message.body}`
+      : isSpace
+        ? `${c.member_count} members`
+        : c.is_group
+          ? `${c.members.length} members`
+          : 'Say hello';
+
+  return (
+    <Pressable style={s.row} accessibilityRole="button" onPress={() => openChat(c.id)}>
+      {c.kind === 'dm' ? (
+        <Avatar url={lead?.avatar_url ?? null} name={lead?.display_name ?? '?'} size={52} />
+      ) : (
+        <View style={s.icon}>
+          <FontAwesome6
+            name={c.kind === 'channel' ? 'hashtag' : c.kind === 'community' ? 'people-roof' : 'user-group'}
+            size={18}
+            color={colors.primary}
+          />
+        </View>
+      )}
+      <View style={{ flex: 1, marginLeft: spacing.md }}>
+        <Text style={s.name} numberOfLines={1}>
+          {conversationTitle(c, myId)}
+          {c.kind === 'community' && !c.is_public ? '  🔒' : ''}
+        </Text>
+        <Text style={s.muted} numberOfLines={1}>
+          {preview}
+        </Text>
+      </View>
+      {!c.joined ? (
+        <Text style={s.joinTag}>{c.member_count} members</Text>
+      ) : c.last_message ? (
+        <Text style={s.time}>{formatChatTime(c.last_message.created_at)}</Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
+  segment: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    padding: 3,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.sm,
+  },
+  segmentItem: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
+  segmentOn: { backgroundColor: colors.background },
+  segmentText: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  segmentTextOn: { color: colors.text },
+  heading: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: 10 },
-  groupIcon: {
+  icon: {
     width: 52,
     height: 52,
     borderRadius: 26,
@@ -130,15 +210,8 @@ const s = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '600', color: colors.text },
   muted: { fontSize: 14, color: colors.muted, marginTop: 2 },
   time: { fontSize: 12, color: colors.muted, marginLeft: spacing.sm },
+  joinTag: { fontSize: 12, color: colors.muted, marginLeft: spacing.sm },
   error: { color: colors.danger, padding: spacing.md },
   empty: { alignItems: 'center', padding: spacing.xl, marginTop: spacing.xl },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: spacing.md, marginBottom: spacing.xs },
-  emptyButton: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-  emptyButtonText: { color: colors.primaryText, fontWeight: '600', fontSize: 15 },
 });
