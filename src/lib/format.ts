@@ -30,3 +30,8 @@ export function formatChatTime(iso: string): string {
   if (days < 7) return DAYS[d.getDay()];
   return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
+
+/** "1 member", "3 members" */
+export function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}

@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui';
-import { formatChatTime } from '@/lib/format';
+import { formatChatTime, plural } from '@/lib/format';
 import { conversationTitle, fetchConversations, fetchDiscoverable } from '@/lib/messages';
 import { colors, spacing } from '@/lib/theme';
 import type { Conversation } from '@/lib/types';
@@ -135,13 +135,13 @@ function ConversationRow({ c, myId }: { c: Conversation; myId: string }) {
   const lead = c.members.find((m) => m.id !== myId);
   const isSpace = c.kind === 'channel' || c.kind === 'community';
   const preview = !c.joined
-    ? c.description ?? `${c.member_count} members`
+    ? c.description ?? plural(c.member_count, 'member')
     : c.last_message
       ? `${c.last_message.sender_id === myId ? 'You: ' : ''}${c.last_message.body}`
       : isSpace
-        ? `${c.member_count} members`
+        ? plural(c.member_count, 'member')
         : c.is_group
-          ? `${c.members.length} members`
+          ? plural(c.members.length, 'member')
           : 'Say hello';
 
   return (
@@ -167,7 +167,7 @@ function ConversationRow({ c, myId }: { c: Conversation; myId: string }) {
         </Text>
       </View>
       {!c.joined ? (
-        <Text style={s.joinTag}>{c.member_count} members</Text>
+        <Text style={s.joinTag}>{plural(c.member_count, 'member')}</Text>
       ) : c.last_message ? (
         <Text style={s.time}>{formatChatTime(c.last_message.created_at)}</Text>
       ) : null}

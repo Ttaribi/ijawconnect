@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatChatTime } from '@/lib/format';
+import { formatChatTime, plural } from '@/lib/format';
 import {
   conversationTitle,
   fetchConversation,
@@ -91,7 +91,7 @@ export default function Chat() {
   }
 
   const title = conversation ? conversationTitle(conversation, myId) : '';
-  const subtitle = conversation?.is_group ? `${conversation.member_count} members` : undefined;
+  const subtitle = conversation?.is_group ? plural(conversation.member_count, 'member') : undefined;
   const canPost = !conversation || conversation.joined;
 
   return (
