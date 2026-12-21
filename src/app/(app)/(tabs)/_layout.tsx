@@ -1,12 +1,12 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { SideNav } from '@/components/SideNav';
 import { Stripe } from '@/components/Stripe';
 import { Text } from '@/components/Text';
 
-import { useWide } from '@/lib/layout';
+import { columns, useWide } from '@/lib/layout';
 import { colors, fonts } from '@/lib/theme';
 
 /** Left-aligned wordmark with the madras band under it, Instagram style. */
@@ -22,11 +22,17 @@ function Wordmark() {
 export default function TabsLayout() {
   // On a wide web window the tabs become a side menu and the wordmark moves into it.
   const wide = useWide();
+  const { width } = useWindowDimensions();
+  // Line header buttons up with the right edge of the centered column, not the window.
+  const contentWidth = width - (width >= 1100 ? 245 : 76);
+  const rightInset = wide ? Math.max(0, (contentWidth - columns.feed) / 2) : 0;
   return (
     <Tabs
       tabBar={wide ? (props) => <SideNav {...props} /> : undefined}
       screenOptions={{
         tabBarPosition: wide ? 'left' : 'bottom',
+        headerRightContainerStyle: { paddingRight: rightInset },
+        headerLeftContainerStyle: { paddingLeft: rightInset },
         headerTitleAlign: 'center',
         headerShadowVisible: false,
         tabBarShowLabel: false,

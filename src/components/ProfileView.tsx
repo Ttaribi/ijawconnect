@@ -91,7 +91,11 @@ export function ProfileView({
             <View style={s.wideStats}>
               <InlineStat value={String(friendCount)} label={friendCount === 1 ? 'friend' : 'friends'} />
               {profile.clan ? <InlineStat value={profile.clan} label="clan" /> : null}
-              {city ? <InlineStat value={city} label="" /> : null}
+              {city ? (
+                <Text style={s.inlineStat}>
+                  <FontAwesome6 name="location-dot" size={14} color={colors.text} /> {city}
+                </Text>
+              ) : null}
             </View>
             <Text style={[s.name, { marginTop: 0 }]}>{profile.display_name}</Text>
             {details}
