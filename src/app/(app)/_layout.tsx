@@ -8,6 +8,9 @@ export default function AppLayout() {
       screenOptions={{
         headerTintColor: colors.text,
         headerShadowVisible: false,
+        // iOS 26 makes headers see-through by default, which let profiles and events scroll under them.
+        headerTransparent: false,
+        headerStyle: { backgroundColor: colors.background },
         // Chevron only, like Instagram. Otherwise iOS labels it with the route group name "(tabs)".
         headerBackButtonDisplayMode: 'minimal',
         headerBackTitle: 'Back',

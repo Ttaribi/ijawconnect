@@ -42,7 +42,7 @@ function AuthGate() {
   }
 
   return (
-    <Stack screenOptions={{ headerTintColor: colors.primary }}>
+    <Stack screenOptions={{ headerTintColor: colors.primary, headerTransparent: false, headerStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: 'Set up your profile', headerBackVisible: false }} />
       <Stack.Screen name="(app)" options={{ headerShown: false }} />
