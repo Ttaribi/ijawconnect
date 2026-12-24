@@ -1,10 +1,19 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 export default function AppLayout() {
   return (
-    <Stack screenOptions={{ headerTintColor: colors.text, headerShadowVisible: false }}>
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.text,
+        headerShadowVisible: false,
+        // Chevron only, like Instagram. Otherwise iOS labels it with the route group name "(tabs)".
+        headerBackButtonDisplayMode: 'minimal',
+        headerBackTitle: 'Back',
+        headerTitleStyle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+      }}
+    >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="profile/[id]" options={{ title: '' }} />
       <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />

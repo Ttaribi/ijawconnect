@@ -93,14 +93,20 @@ export default function Chat() {
     >
       <Stack.Screen
         options={{
-          headerTitle: () => (
+          // A plain title works on every platform. iOS's native header can drop a custom
+          // title view, so the name-plus-subtitle version is only used on web.
+          title,
+          headerTitle:
+            Platform.OS === 'web'
+              ? () => (
             <View style={{ alignItems: 'center' }}>
               <Text style={s.headerTitle} numberOfLines={1}>
                 {title}
               </Text>
               {subtitle ? <Text style={s.headerSub}>{subtitle}</Text> : null}
             </View>
-          ),
+                )
+              : undefined,
         }}
       />
       {loading ? (
