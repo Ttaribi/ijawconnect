@@ -47,8 +47,11 @@ create policy "members replace their own event covers" on storage.objects
   using (bucket_id = 'event-covers' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- A message can point at an event, so the chat can show it as a tappable card.
+-- Deliberately no foreign key: when an event is cancelled (deleted) the post keeps
+-- its event_id, so the chat can say "This event was cancelled" instead of turning
+-- back into a plain message.
 alter table public.messages
-  add column if not exists event_id uuid references public.events (id) on delete set null;
+  add column if not exists event_id uuid;
 
 -- Post an event into its city's open channel. Only the organizer can, and the event's
 -- city may not be the organizer's own, so this runs as definer instead of relying on membership.
