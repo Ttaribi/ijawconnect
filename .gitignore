@@ -18,6 +18,13 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# design skills (local output)
+.taste-skill/
+.impeccable/*
+!.impeccable/config.json
+**/skills/impeccable/scripts/bin/
+__pycache__/
+
 # Metro
 .metro-health-check*
 
