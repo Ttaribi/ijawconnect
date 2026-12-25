@@ -22,8 +22,53 @@ export type Profile = {
   family_state: string | null;
   family_town: string | null;
   clan: string | null;
+  university: string | null;
+  occupation: string | null;
   interests: string[];
   visibility: 'members' | 'friends';
+  /** Set by the database when the profile is created. */
+  created_at?: string;
 };
 
 export type ProfileWithLinks = Profile & { social_links: SocialLink[] };
+
+export type MemberSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
+
+export type ConversationKind = 'dm' | 'group' | 'channel' | 'community';
+
+export type Conversation = {
+  id: string;
+  kind: ConversationKind;
+  is_group: boolean;
+  is_public: boolean;
+  name: string | null;
+  description: string | null;
+  metro_id: string | null;
+  /** Whether the signed-in member has joined. */
+  joined: boolean;
+  member_count: number;
+  last_message_at: string;
+  members: MemberSummary[];
+  last_message: { body: string; sender_id: string; created_at: string } | null;
+};
+
+export type Message = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+export type RsvpStatus = 'going' | 'interested';
+
+export type EventItem = {
+  id: string;
+  organizer_id: string;
+  metro_id: string;
+  title: string;
+  description: string | null;
+  venue: string;
+  starts_at: string;
+  going_count: number;
+};

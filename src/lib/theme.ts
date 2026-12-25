@@ -1,29 +1,48 @@
-import { DarkTheme, type Theme } from 'expo-router';
+import { DefaultTheme, type Theme } from 'expo-router';
 
-// Dark theme: deep river blue-black with a bright blue accent, a nod to Ijaw river country.
+// Light theme: soft sand background, mocha for text and buttons, terracotta
+// for the accents (story rings, the stripe, clan tags).
 export const colors = {
-  background: '#0B0F17',
-  surface: '#151B26',
-  border: '#252D3B',
-  text: '#EEF1F6',
-  muted: '#8B95A7',
-  primary: '#4D8EFF',
+  background: '#F0E5DB',
+  surface: '#E4D5C6',
+  border: '#D2BFAE',
+  text: '#2E2B1A',
+  muted: '#6B6650',
+  primary: '#474329',
   primaryText: '#FFFFFF',
-  danger: '#FF6B5E',
+  // Terracotta for decoration, darkened a touch where it's used as text so it stays readable.
+  accent: '#C4622D',
+  sky: '#A44E22',
+  danger: '#B3261E',
+};
+
+/** Bricolage Grotesque, loaded in the root layout. One family for everything. */
+export const fonts = {
+  regular: 'BricolageGrotesque_400Regular',
+  medium: 'BricolageGrotesque_500Medium',
+  semibold: 'BricolageGrotesque_600SemiBold',
+  bold: 'BricolageGrotesque_700Bold',
+  extrabold: 'BricolageGrotesque_800ExtraBold',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 /** Navigation theme so headers, tab bar and screen backgrounds match. */
 export const navigationTheme: Theme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     primary: colors.primary,
     background: colors.background,
     card: colors.background,
     text: colors.text,
     border: colors.border,
     notification: colors.primary,
+  },
+  fonts: {
+    regular: { fontFamily: fonts.regular, fontWeight: 'normal' },
+    medium: { fontFamily: fonts.medium, fontWeight: 'normal' },
+    bold: { fontFamily: fonts.bold, fontWeight: 'normal' },
+    heavy: { fontFamily: fonts.extrabold, fontWeight: 'normal' },
   },
 };
