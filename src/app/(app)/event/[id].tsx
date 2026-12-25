@@ -1,14 +1,14 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 
 import { ActionButton } from '@/components/ProfileView';
 import { Avatar } from '@/components/ui';
-import { fetchEvent, setRsvp, type EventDetail } from '@/lib/events';
-import { formatEventDate } from '@/lib/format';
+import { deleteEvent, fetchEvent, setRsvp, type EventDetail } from '@/lib/events';
+import { formatEventRange } from '@/lib/format';
 import { fetchMetros } from '@/lib/profiles';
 import { colors, spacing } from '@/lib/theme';
 import type { RsvpStatus } from '@/lib/types';
@@ -22,6 +22,8 @@ export default function EventScreen() {
   const [cityName, setCityName] = useState<string | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [saving, setSaving] = useState(false);
+  // Cancelling asks for a second tap inline; Alert dialogs don't show on web.
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -34,9 +36,24 @@ export default function EventScreen() {
     }
   }, [id]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Reload when coming back from the edit screen.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  async function cancelEvent() {
+    if (!event) return;
+    setSaving(true);
+    try {
+      await deleteEvent(event.id);
+      router.back();
+    } catch (e: any) {
+      Alert.alert('Could not cancel the event', e.message ?? String(e));
+      setSaving(false);
+    }
+  }
 
   const mine = event?.attendees.find((a) => a.id === myId)?.status ?? null;
 
@@ -64,14 +81,18 @@ export default function EventScreen() {
 
   const going = event.attendees.filter((a) => a.status === 'going');
   const interested = event.attendees.filter((a) => a.status === 'interested');
+  const isHost = event.organizer_id === myId;
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.md }}>
+      {event.cover_url ? (
+        <Image source={{ uri: event.cover_url }} style={s.cover} accessibilityLabel={`Cover photo for ${event.title}`} />
+      ) : null}
       <Text style={s.title}>{event.title}</Text>
 
       <View style={s.infoRow}>
         <FontAwesome6 name="calendar" size={15} color={colors.primary} />
-        <Text style={s.info}>{formatEventDate(event.starts_at)}</Text>
+        <Text style={s.info}>{formatEventRange(event.starts_at, event.ends_at)}</Text>
       </View>
       <View style={s.infoRow}>
         <FontAwesome6 name="location-dot" size={15} color={colors.primary} />
@@ -93,10 +114,40 @@ export default function EventScreen() {
         </Pressable>
       ) : null}
 
-      <View style={s.actions}>
-        <ActionButton title={mine === 'going' ? "✓ You're going" : 'Going'} primary={mine !== 'interested'} onPress={() => choose('going')} />
-        <ActionButton title={mine === 'interested' ? '✓ Interested' : 'Interested'} onPress={() => choose('interested')} />
-      </View>
+      {event.link_url ? (
+        <Pressable style={s.infoRow} onPress={() => Linking.openURL(event.link_url!)} accessibilityRole="link">
+          <FontAwesome6 name="ticket" size={15} color={colors.primary} />
+          <Text style={[s.info, s.linkText]} numberOfLines={1}>
+            Tickets and RSVP
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {isHost ? (
+        <>
+          <View style={s.actions}>
+            <ActionButton
+              title="Edit event"
+              primary
+              onPress={() => router.push({ pathname: '/edit-event/[id]', params: { id: event.id } })}
+            />
+            <ActionButton title={confirmCancel ? 'Keep it' : 'Cancel event'} onPress={() => setConfirmCancel((c) => !c)} />
+          </View>
+          {confirmCancel ? (
+            <View style={s.confirm}>
+              <Text style={s.confirmText}>Cancel this event? It will be removed for everyone who RSVPed.</Text>
+              <Pressable onPress={cancelEvent} disabled={saving} accessibilityRole="button" style={s.confirmButton}>
+                <Text style={s.confirmButtonText}>Yes, cancel the event</Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </>
+      ) : (
+        <View style={s.actions}>
+          <ActionButton title={mine === 'going' ? "✓ You're going" : 'Going'} primary={mine !== 'interested'} onPress={() => choose('going')} />
+          <ActionButton title={mine === 'interested' ? '✓ Interested' : 'Interested'} onPress={() => choose('interested')} />
+        </View>
+      )}
 
       {event.description ? <Text style={s.description}>{event.description}</Text> : null}
 
@@ -120,6 +171,12 @@ export default function EventScreen() {
 }
 
 const s = StyleSheet.create({
+  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14, marginBottom: spacing.md, backgroundColor: colors.surface },
+  linkText: { color: colors.sky, fontWeight: '600' },
+  confirm: { backgroundColor: colors.surface, borderRadius: 12, padding: spacing.md, marginTop: spacing.sm, gap: spacing.sm },
+  confirmText: { color: colors.text, fontSize: 15 },
+  confirmButton: { alignSelf: 'flex-start', backgroundColor: colors.danger, borderRadius: 10, paddingHorizontal: spacing.md, paddingVertical: 10 },
+  confirmButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: spacing.md },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   info: { fontSize: 15, color: colors.text, flex: 1 },

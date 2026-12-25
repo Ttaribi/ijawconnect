@@ -13,6 +13,17 @@ export function formatEventDate(iso: string): string {
   return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${formatTime(d)}`;
 }
 
+/** "Sat, Jan 17, 7:00 to 10:00 PM" on one day, otherwise both full dates. */
+export function formatEventRange(startIso: string, endIso: string | null): string {
+  if (!endIso) return formatEventDate(startIso);
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  if (start.toDateString() === end.toDateString()) {
+    return `${formatEventDate(startIso)} to ${formatTime(end)}`;
+  }
+  return `${formatEventDate(startIso)} to ${formatEventDate(endIso)}`;
+}
+
 export function monthShort(iso: string): string {
   return MONTHS[new Date(iso).getMonth()].toUpperCase();
 }

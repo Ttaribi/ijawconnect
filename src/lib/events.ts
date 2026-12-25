@@ -9,6 +9,9 @@ const toEvent = (e: any): EventItem => ({
   description: e.description,
   venue: e.venue,
   starts_at: e.starts_at,
+  ends_at: e.ends_at ?? null,
+  cover_url: e.cover_url ?? null,
+  link_url: e.link_url ?? null,
   going_count: e.going?.[0]?.count ?? 0,
 });
 
@@ -53,17 +56,43 @@ export async function fetchEvent(id: string): Promise<EventDetail | null> {
   };
 }
 
-export async function createEvent(input: {
-  organizer_id: string;
+export type EventInput = {
   metro_id: string;
   title: string;
   description: string | null;
   venue: string;
   starts_at: string;
-}): Promise<string> {
-  const { data, error } = await supabase.from('events').insert(input).select('id').single();
+  ends_at: string | null;
+  cover_url: string | null;
+  link_url: string | null;
+};
+
+export async function createEvent(organizerId: string, input: EventInput): Promise<string> {
+  const { data, error } = await supabase
+    .from('events')
+    .insert({ ...input, organizer_id: organizerId })
+    .select('id')
+    .single();
   if (error) throw error;
   return data.id;
+}
+
+/** Organizers only; row-level security rejects anyone else. */
+export async function updateEvent(id: string, input: EventInput): Promise<void> {
+  const { error } = await supabase.from('events').update(input).eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  const { error } = await supabase.from('events').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Posts the event into its city's open channel. Returns false for cities without one. */
+export async function shareEventToCity(id: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('share_event_to_city', { target_event: id });
+  if (error) throw error;
+  return data !== null;
 }
 
 /** Set the member's RSVP, or clear it with null. */

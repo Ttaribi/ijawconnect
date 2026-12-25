@@ -1,5 +1,5 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -131,6 +131,16 @@ export default function Chat() {
                 <View style={[s.bubble, mine ? s.mine : s.theirs]}>
                   {showName ? <Text style={s.sender}>{names.get(item.sender_id) ?? 'Member'}</Text> : null}
                   <Text style={[s.body, mine ? { color: colors.primaryText } : null]}>{item.body}</Text>
+                  {item.event_id ? (
+                    <Pressable
+                      accessibilityRole="link"
+                      onPress={() => router.push({ pathname: '/event/[id]', params: { id: item.event_id! } })}
+                      style={[s.eventLink, mine ? s.eventLinkMine : null]}
+                    >
+                      <FontAwesome6 name="calendar" size={13} color={mine ? colors.primaryText : colors.text} />
+                      <Text style={[s.eventLinkText, mine ? { color: colors.primaryText } : null]}>View event</Text>
+                    </Pressable>
+                  ) : null}
                   <Text style={[s.time, mine ? { color: colors.primaryText, opacity: 0.75 } : null]}>
                     {formatChatTime(item.created_at)}
                   </Text>
@@ -181,6 +191,19 @@ export default function Chat() {
 }
 
 const s = StyleSheet.create({
+  eventLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.background,
+  },
+  eventLinkMine: { backgroundColor: 'rgba(255, 255, 255, 0.18)' },
+  eventLinkText: { fontSize: 14, fontWeight: '700', color: colors.text },
   headerTitle: { fontSize: 16, fontWeight: '700', color: colors.text, maxWidth: 240 },
   headerSub: { fontSize: 12, color: colors.muted },
   bubbleRow: { flexDirection: 'row', marginVertical: 3 },

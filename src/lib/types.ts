@@ -58,6 +58,8 @@ export type Message = {
   sender_id: string;
   body: string;
   created_at: string;
+  /** Set when the message announces an event; the chat shows it as a card. */
+  event_id?: string | null;
 };
 
 export type RsvpStatus = 'going' | 'interested';
@@ -70,5 +72,8 @@ export type EventItem = {
   description: string | null;
   venue: string;
   starts_at: string;
+  ends_at: string | null;
+  cover_url: string | null;
+  link_url: string | null;
   going_count: number;
 };
