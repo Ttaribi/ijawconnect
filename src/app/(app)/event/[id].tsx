@@ -1,6 +1,7 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import type { ScrollViewInstance } from 'react-native';
 import {
   ActivityIndicator,
   Alert,
@@ -36,6 +37,7 @@ export default function EventScreen() {
   const [saving, setSaving] = useState(false);
   // Cancelling asks for a second tap inline; Alert dialogs don't show on web.
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
     try {
@@ -102,6 +104,7 @@ export default function EventScreen() {
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
+        ref={scrollRef}
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xl * 2 }}
         keyboardShouldPersistTaps="handled"
@@ -202,7 +205,12 @@ export default function EventScreen() {
             <Text style={s.personName}>{a.display_name}</Text>
           </Pressable>
         ))}
-        <EventComments eventId={event.id} myId={myId} isHost={isHost} />
+        <EventComments
+          eventId={event.id}
+          myId={myId}
+          isHost={isHost}
+          onComposerFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );

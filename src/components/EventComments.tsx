@@ -13,7 +13,18 @@ import type { EventComment } from '@/lib/types';
  * The comments area at the bottom of an event page: questions, carpools,
  * "who's bringing what". Authors can delete their own; the host can delete any.
  */
-export function EventComments({ eventId, myId, isHost }: { eventId: string; myId: string; isHost: boolean }) {
+export function EventComments({
+  eventId,
+  myId,
+  isHost,
+  onComposerFocus,
+}: {
+  eventId: string;
+  myId: string;
+  isHost: boolean;
+  /** Lets the page scroll the comment box into view above the keyboard. */
+  onComposerFocus?: () => void;
+}) {
   const [comments, setComments] = useState<EventComment[] | null>(null);
   const [draft, setDraft] = useState('');
   const [posting, setPosting] = useState(false);
@@ -32,7 +43,10 @@ export function EventComments({ eventId, myId, isHost }: { eventId: string; myId
 
   useEffect(() => {
     load();
-    return subscribeToEventComments(eventId, load);
+    return subscribeToEventComments(eventId, {
+      onInsert: load,
+      onDelete: (id) => setComments((prev) => prev?.filter((c) => c.id !== id) ?? null),
+    });
   }, [eventId, load]);
 
   async function post() {
@@ -127,6 +141,7 @@ export function EventComments({ eventId, myId, isHost }: { eventId: string; myId
           multiline
           maxLength={1000}
           accessibilityLabel="Add a comment"
+          onFocus={onComposerFocus}
           onKeyPress={(e: any) => {
             // On web, Enter posts and Shift+Enter adds a new line, like the chat.
             if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {

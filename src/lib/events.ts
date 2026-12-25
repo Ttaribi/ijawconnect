@@ -142,11 +142,24 @@ export async function deleteEventComment(id: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Calls onChange when anyone adds or removes a comment on the event. */
-export function subscribeToEventComments(eventId: string, onChange: () => void): () => void {
+/**
+ * Live updates for an event's comments. Inserts are filtered by event; deletes carry
+ * only the row id (no event_id), so they come through unfiltered and are matched by id.
+ */
+export function subscribeToEventComments(
+  eventId: string,
+  handlers: { onInsert: () => void; onDelete: (id: string) => void },
+): () => void {
   const channel = supabase
     .channel(`event_comments:${eventId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'event_comments', filter: `event_id=eq.${eventId}` }, onChange)
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'event_comments', filter: `event_id=eq.${eventId}` },
+      handlers.onInsert,
+    )
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'event_comments' }, (payload: any) => {
+      if (payload.old?.id) handlers.onDelete(payload.old.id);
+    })
     .subscribe();
   return () => {
     supabase.removeChannel(channel);
