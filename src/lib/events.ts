@@ -13,13 +13,17 @@ const toEvent = (e: any): EventItem => ({
   cover_url: e.cover_url ?? null,
   link_url: e.link_url ?? null,
   going_count: e.going?.[0]?.count ?? 0,
+  going_people: (e.rsvps ?? [])
+    .filter((r: any) => r.status === 'going' && r.profiles)
+    .map((r: any) => r.profiles)
+    .slice(0, 6),
 });
 
 /** Upcoming events everywhere, soonest first. */
 export async function fetchUpcomingEvents(): Promise<EventItem[]> {
   const { data, error } = await supabase
     .from('events')
-    .select('*, going:event_rsvps(count)')
+    .select('*, going:event_rsvps(count), rsvps:event_rsvps(status, profiles(id, display_name, avatar_url))')
     .eq('going.status', 'going')
     .gte('starts_at', new Date(Date.now() - 6 * 3600 * 1000).toISOString())
     .order('starts_at')
@@ -113,7 +117,8 @@ export async function setRsvp(eventId: string, userId: string, status: RsvpStatu
   if (error) throw error;
 }
 
-const COMMENT_FIELDS = 'id, event_id, author_id, body, created_at, author:profiles(id, username, display_name, avatar_url)';
+const COMMENT_FIELDS =
+  'id, event_id, author_id, body, created_at, author:profiles(id, username, display_name, avatar_url)';
 
 /** Oldest first, like a conversation. */
 export async function fetchEventComments(eventId: string): Promise<EventComment[]> {

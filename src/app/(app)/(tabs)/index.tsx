@@ -1,7 +1,17 @@
 import { FontAwesome6 } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Share,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
 import { Text } from '@/components/Text';
@@ -11,7 +21,7 @@ import { plural } from '@/lib/format';
 import { centered, columns, useWide } from '@/lib/layout';
 import { fetchCityChannel } from '@/lib/messages';
 import { fetchMembersInMetro, fetchMetros } from '@/lib/profiles';
-import { colors, spacing } from '@/lib/theme';
+import { colors, gradients, spacing } from '@/lib/theme';
 import type { Conversation, EventItem, Metro, Profile } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -95,7 +105,10 @@ export default function Home() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[{ paddingHorizontal: spacing.md, paddingBottom: spacing.xl }, wide && [centered(columns.feed), { paddingTop: spacing.lg }]]}
+      contentContainerStyle={[
+        { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
+        wide && [centered(columns.feed), { paddingTop: spacing.lg }],
+      ]}
       data={error ? [] : shown}
       keyExtractor={(p) => p.id}
       refreshControl={
@@ -140,13 +153,20 @@ export default function Home() {
                   accessibilityLabel={`Open the ${channel.name} city chat, ${plural(channel.member_count, 'member')}`}
                   onPress={() => router.push({ pathname: '/chat/[id]', params: { id: channel.id } })}
                 >
-                  <View style={s.channelIcon}>
+                  <LinearGradient
+                    colors={gradients.ember}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={s.channelIcon}
+                  >
                     <FontAwesome6 name="hashtag" size={18} color={colors.primaryText} />
-                  </View>
+                  </LinearGradient>
                   <View style={{ flex: 1 }}>
                     <Text style={s.channelName}>{channel.name} city chat</Text>
                     <Text style={s.muted}>
-                      {channel.joined ? plural(channel.member_count, 'member') : `Join ${plural(channel.member_count, 'member')}`}
+                      {channel.joined
+                        ? plural(channel.member_count, 'member')
+                        : `Join ${plural(channel.member_count, 'member')}`}
                     </Text>
                   </View>
                   <FontAwesome6 name="chevron-right" size={14} color={colors.muted} />
@@ -200,7 +220,9 @@ export default function Home() {
         error ? undefined : (
           <View style={s.empty}>
             <Text style={s.emptyTitle}>
-              {clanFilter ? `No one from ${clanFilter} here yet` : `You're one of the first${shortCity ? ` in ${shortCity}` : ''}`}
+              {clanFilter
+                ? `No one from ${clanFilter} here yet`
+                : `You're one of the first${shortCity ? ` in ${shortCity}` : ''}`}
             </Text>
             <Text style={s.muted}>Invite your Ijaw friends so you have people to meet, message and plan with.</Text>
             <Pressable accessibilityRole="button" onPress={invite} style={s.inviteButton}>
@@ -223,7 +245,9 @@ export default function Home() {
             <Pressable
               style={s.rowMain}
               accessibilityRole="button"
-              accessibilityLabel={[`@${item.username}`, item.display_name, item.clan, reason].filter(Boolean).join(', ')}
+              accessibilityLabel={[`@${item.username}`, item.display_name, item.clan, reason]
+                .filter(Boolean)
+                .join(', ')}
               onPress={() => openProfile(item.id)}
             >
               <Avatar url={item.avatar_url} name={item.display_name} size={48} />

@@ -76,6 +76,8 @@ export type EventItem = {
   cover_url: string | null;
   link_url: string | null;
   going_count: number;
+  /** A few of the people going, for avatar stacks on cards. */
+  going_people?: Pick<MemberSummary, 'id' | 'display_name' | 'avatar_url'>[];
 };
 
 export type EventComment = {

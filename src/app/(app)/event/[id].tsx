@@ -1,5 +1,6 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import {
@@ -19,11 +20,12 @@ import { Text } from '@/components/Text';
 
 import { EventComments } from '@/components/EventComments';
 import { ActionButton } from '@/components/ProfileView';
-import { Avatar } from '@/components/ui';
+import { Stripe } from '@/components/Stripe';
+import { Avatar, AvatarStack } from '@/components/ui';
 import { deleteEvent, fetchEvent, setRsvp, type EventDetail } from '@/lib/events';
 import { formatEventRange } from '@/lib/format';
 import { fetchMetros } from '@/lib/profiles';
-import { colors, spacing } from '@/lib/theme';
+import { colors, gradients, spacing } from '@/lib/theme';
 import type { RsvpStatus } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -103,127 +105,191 @@ export default function EventScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
       style={{ flex: 1, backgroundColor: colors.background }}
     >
+      <Stack.Screen
+        options={{
+          // The cover runs under a see-through header, with a round glass back button on top.
+          headerTransparent: true,
+          headerStyle: { backgroundColor: 'transparent' },
+          headerTitle: '',
+          headerLeft: () => (
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.navigate('/events'))}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              style={s.glass}
+            >
+              <FontAwesome6 name="chevron-left" size={16} color="#FFFFFF" />
+            </Pressable>
+          ),
+        }}
+      />
       <ScrollView
         ref={scrollRef}
         style={{ backgroundColor: colors.background }}
-        contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xl * 2 }}
+        contentContainerStyle={{ paddingBottom: spacing.xl * 2 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
       >
-        {event.cover_url ? (
-          <Image
-            source={{ uri: event.cover_url }}
-            style={s.cover}
-            accessibilityLabel={`Cover photo for ${event.title}`}
-          />
-        ) : null}
-        <Text style={s.title}>{event.title}</Text>
-
-        <View style={s.infoRow}>
-          <FontAwesome6 name="calendar" size={15} color={colors.primary} />
-          <Text style={s.info}>{formatEventRange(event.starts_at, event.ends_at)}</Text>
+        <View style={[s.hero, !event.cover_url && { height: 230 }]}>
+          {event.cover_url ? (
+            <Image
+              source={{ uri: event.cover_url }}
+              style={StyleSheet.absoluteFill}
+              accessibilityLabel={`Cover photo for ${event.title}`}
+            />
+          ) : (
+            <LinearGradient
+              colors={gradients.sunset}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[StyleSheet.absoluteFill, s.heroFill]}
+            >
+              <Stripe height={4} repeats={2} style={{ width: 120 }} />
+            </LinearGradient>
+          )}
+          {/* Darkens the top edge so the back button reads on any photo. */}
+          <LinearGradient colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0)']} style={s.heroShade} />
         </View>
-        <View style={s.infoRow}>
-          <FontAwesome6 name="location-dot" size={15} color={colors.primary} />
-          <Text style={s.info}>
-            {event.venue}
-            {cityName ? `, ${cityName}` : ''}
-          </Text>
-        </View>
-        {event.organizer ? (
-          <Pressable
-            style={s.infoRow}
-            onPress={() => router.push({ pathname: '/profile/[id]', params: { id: event.organizer!.id } })}
-            accessibilityRole="link"
-          >
-            <FontAwesome6 name="user" size={15} color={colors.primary} />
-            <Text style={s.info}>
-              Hosted by <Text style={{ fontWeight: '700' }}>@{event.organizer.username}</Text>
-            </Text>
-          </Pressable>
-        ) : null}
 
-        {event.link_url ? (
-          <Pressable style={s.infoRow} onPress={() => Linking.openURL(event.link_url!)} accessibilityRole="link">
-            <FontAwesome6 name="ticket" size={15} color={colors.primary} />
-            <Text style={[s.info, s.linkText]} numberOfLines={1}>
-              Tickets and RSVP
-            </Text>
-          </Pressable>
-        ) : null}
+        <LinearGradient colors={gradients.wash} style={s.sheet}>
+          <Text style={s.title}>{event.title}</Text>
+          <Text style={s.when}>{formatEventRange(event.starts_at, event.ends_at)}</Text>
 
-        {isHost ? (
-          <>
+          <View style={s.infoCard}>
+            <View style={s.infoRow}>
+              <FontAwesome6 name="location-dot" size={15} color={colors.primary} />
+              <Text style={s.info}>
+                {event.venue}
+                {cityName ? `, ${cityName}` : ''}
+              </Text>
+            </View>
+            {event.organizer ? (
+              <Pressable
+                style={s.infoRow}
+                onPress={() => router.push({ pathname: '/profile/[id]', params: { id: event.organizer!.id } })}
+                accessibilityRole="link"
+              >
+                <Avatar url={event.organizer.avatar_url} name={event.organizer.display_name} size={26} />
+                <Text style={s.info}>
+                  Hosted by <Text style={{ fontWeight: '700' }}>{event.organizer.display_name}</Text>
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {event.link_url ? (
+              <Pressable style={s.infoRow} onPress={() => Linking.openURL(event.link_url!)} accessibilityRole="link">
+                <FontAwesome6 name="ticket" size={15} color={colors.primary} />
+                <Text style={[s.info, s.linkText]} numberOfLines={1}>
+                  Tickets and RSVP
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {isHost ? (
+            <>
+              <View style={s.actions}>
+                <ActionButton
+                  title="Edit event"
+                  primary
+                  onPress={() => router.push({ pathname: '/edit-event/[id]', params: { id: event.id } })}
+                />
+                <ActionButton
+                  title={confirmCancel ? 'Keep it' : 'Cancel event'}
+                  onPress={() => setConfirmCancel((c) => !c)}
+                />
+              </View>
+              {confirmCancel ? (
+                <View style={s.confirm}>
+                  <Text style={s.confirmText}>Cancel this event? It will be removed for everyone who RSVPed.</Text>
+                  <Pressable onPress={cancelEvent} disabled={saving} accessibilityRole="button" style={s.confirmButton}>
+                    <Text style={s.confirmButtonText}>Yes, cancel the event</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </>
+          ) : (
             <View style={s.actions}>
               <ActionButton
-                title="Edit event"
-                primary
-                onPress={() => router.push({ pathname: '/edit-event/[id]', params: { id: event.id } })}
+                title={mine === 'going' ? "✓ You're going" : 'Going'}
+                primary={mine !== 'interested'}
+                onPress={() => choose('going')}
               />
               <ActionButton
-                title={confirmCancel ? 'Keep it' : 'Cancel event'}
-                onPress={() => setConfirmCancel((c) => !c)}
+                title={mine === 'interested' ? '✓ Interested' : 'Interested'}
+                onPress={() => choose('interested')}
               />
             </View>
-            {confirmCancel ? (
-              <View style={s.confirm}>
-                <Text style={s.confirmText}>Cancel this event? It will be removed for everyone who RSVPed.</Text>
-                <Pressable onPress={cancelEvent} disabled={saving} accessibilityRole="button" style={s.confirmButton}>
-                  <Text style={s.confirmButtonText}>Yes, cancel the event</Text>
-                </Pressable>
-              </View>
-            ) : null}
-          </>
-        ) : (
-          <View style={s.actions}>
-            <ActionButton
-              title={mine === 'going' ? "✓ You're going" : 'Going'}
-              primary={mine !== 'interested'}
-              onPress={() => choose('going')}
-            />
-            <ActionButton
-              title={mine === 'interested' ? '✓ Interested' : 'Interested'}
-              onPress={() => choose('interested')}
-            />
+          )}
+
+          {event.description ? <Text style={s.description}>{event.description}</Text> : null}
+
+          <View style={s.goingHead}>
+            {going.length > 0 ? <AvatarStack people={going} size={34} max={6} /> : null}
+            <Text style={s.goingCount}>
+              {going.length} going{interested.length > 0 ? `, ${interested.length} interested` : ''}
+            </Text>
           </View>
-        )}
-
-        {event.description ? <Text style={s.description}>{event.description}</Text> : null}
-
-        <Text style={s.heading}>
-          {going.length} going{interested.length > 0 ? `, ${interested.length} interested` : ''}
-        </Text>
-        {going.length === 0 ? <Text style={s.muted}>Be the first to say you're going.</Text> : null}
-        {going.map((a) => (
-          <Pressable
-            key={a.id}
-            style={s.person}
-            onPress={() => router.push({ pathname: '/profile/[id]', params: { id: a.id } })}
-            accessibilityRole="button"
-          >
-            <Avatar url={a.avatar_url} name={a.display_name} size={36} />
-            <Text style={s.personName}>{a.display_name}</Text>
-          </Pressable>
-        ))}
-        <EventComments
-          eventId={event.id}
-          myId={myId}
-          isHost={isHost}
-          onComposerFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
-        />
+          {going.length === 0 ? <Text style={s.muted}>Be the first to say you're going.</Text> : null}
+          {going.map((a) => (
+            <Pressable
+              key={a.id}
+              style={s.person}
+              onPress={() => router.push({ pathname: '/profile/[id]', params: { id: a.id } })}
+              accessibilityRole="button"
+            >
+              <Avatar url={a.avatar_url} name={a.display_name} size={36} />
+              <Text style={s.personName}>{a.display_name}</Text>
+            </Pressable>
+          ))}
+          <EventComments
+            eventId={event.id}
+            myId={myId}
+            isHost={isHost}
+            onComposerFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
+          />
+        </LinearGradient>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
-  cover: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-    borderRadius: 14,
-    marginBottom: spacing.md,
-    backgroundColor: colors.surface,
+  glass: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(20, 14, 8, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: Platform.OS === 'web' ? spacing.md : 0,
   },
+  hero: { height: 320, backgroundColor: colors.surface },
+  heroFill: { justifyContent: 'flex-end', padding: spacing.lg, paddingBottom: spacing.xl + spacing.md },
+  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, height: 120 },
+  sheet: {
+    marginTop: -28,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: spacing.md,
+    paddingTop: spacing.lg,
+  },
+  when: { fontSize: 17, fontWeight: '700', color: colors.primary, marginBottom: spacing.md },
+  infoCard: {
+    backgroundColor: '#FFFBF6',
+    borderRadius: 16,
+    padding: spacing.md,
+    paddingBottom: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  goingHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 2,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  goingCount: { fontSize: 16, fontWeight: '700', color: colors.text },
   linkText: { color: colors.sky, fontWeight: '600' },
   confirm: {
     backgroundColor: colors.surface,
@@ -241,7 +307,7 @@ const s = StyleSheet.create({
     paddingVertical: 10,
   },
   confirmButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
-  title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: spacing.md },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.6, lineHeight: 34, marginBottom: 6 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   info: { fontSize: 15, color: colors.text, flex: 1 },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },

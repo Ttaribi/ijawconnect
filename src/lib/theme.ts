@@ -1,28 +1,47 @@
 import { DefaultTheme, type Theme } from 'expo-router';
 
-// Light theme: soft sand background, mocha for text and buttons, terracotta
-// for the accents (story rings, the stripe, clan tags).
+// Light theme: warm sand, deep mocha text, and terracotta as the main color for
+// buttons and highlights. Gradients and per-person avatar colors add the energy.
 export const colors = {
-  background: '#F0E5DB',
-  surface: '#E4D5C6',
-  border: '#D2BFAE',
-  text: '#2E2B1A',
-  muted: '#6B6650',
-  primary: '#474329',
+  background: '#F6EDE4',
+  surface: '#EBDDCF',
+  border: '#DCC8B5',
+  text: '#2A2416',
+  muted: '#6E6552',
+  primary: '#B5531F',
   primaryText: '#FFFFFF',
-  // Terracotta for decoration, darkened a touch where it's used as text so it stays readable.
-  accent: '#C4622D',
-  sky: '#A44E22',
+  // Brighter terracotta for decoration (rings, stripe); darker where it's text.
+  accent: '#E07A3F',
+  sky: '#A3461A',
   danger: '#B3261E',
+  /** Deep mocha for dark cards and overlays. */
+  deep: '#2A2416',
 };
 
-/** Bricolage Grotesque, loaded in the root layout. One family for everything. */
+/** Gradients: the hero wash behind event pages and featured cards. */
+export const gradients = {
+  sunset: ['#B5531F', '#E07A3F', '#F2B07A'] as const,
+  wash: ['#F2C9A8', '#F6EDE4'] as const,
+  ember: ['#7A2E12', '#B5531F'] as const,
+};
+
+/** Two-stop gradients for people without a photo, picked by name so each person keeps theirs. */
+export const avatarGradients = [
+  ['#B5531F', '#F2A65A'],
+  ['#C2417F', '#F28DB2'],
+  ['#2F5FC4', '#7FB0E0'],
+  ['#7E3A8A', '#C47BD1'],
+  ['#C98A0B', '#F2C94C'],
+  ['#5B4A2E', '#A68B5B'],
+] as const;
+
+/** Figtree, loaded in the root layout. One family for everything. */
 export const fonts = {
-  regular: 'BricolageGrotesque_400Regular',
-  medium: 'BricolageGrotesque_500Medium',
-  semibold: 'BricolageGrotesque_600SemiBold',
-  bold: 'BricolageGrotesque_700Bold',
-  extrabold: 'BricolageGrotesque_800ExtraBold',
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semibold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
+  extrabold: 'Figtree_800ExtraBold',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
