@@ -1,4 +1,4 @@
--- Event creation: end time, cover photo, ticket link, editing and cancelling your own events,
+-- Event creation: end time, cover photo, ticket link, organizer auto-RSVP,
 -- and posting a new event into the city's channel.
 
 alter table public.events
@@ -10,14 +10,7 @@ alter table public.events
 alter table public.events
   add constraint events_ends_after_start check (ends_at is null or ends_at > starts_at);
 
-create policy "organizers edit their events" on public.events
-  for update to authenticated
-  using (organizer_id = auth.uid())
-  with check (organizer_id = auth.uid());
-
-create policy "organizers delete their events" on public.events
-  for delete to authenticated
-  using (organizer_id = auth.uid());
+-- Organizers can already edit and delete their events (policies from 0002).
 
 -- Organizers count as going to their own event.
 create or replace function public.organizer_goes_to_own_event()
