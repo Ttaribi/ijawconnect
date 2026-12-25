@@ -28,6 +28,13 @@ export async function fetchUpcomingEvents(): Promise<EventItem[]> {
   return (data ?? []).map(toEvent);
 }
 
+/** Just enough to show an event inside a chat message. Null once the event is cancelled. */
+export async function fetchEventSummary(id: string): Promise<Pick<EventItem, 'id' | 'title' | 'starts_at'> | null> {
+  const { data, error } = await supabase.from('events').select('id, title, starts_at').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export type EventDetail = EventItem & {
   organizer: MemberSummary | null;
   attendees: (MemberSummary & { status: RsvpStatus })[];

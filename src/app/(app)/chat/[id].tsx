@@ -1,12 +1,13 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, TextInput } from '@/components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatChatTime, plural } from '@/lib/format';
+import { fetchEventSummary } from '@/lib/events';
+import { formatChatTime, formatEventDate, plural } from '@/lib/format';
 import {
   conversationTitle,
   fetchConversation,
@@ -16,7 +17,7 @@ import {
   subscribeToMessages,
 } from '@/lib/messages';
 import { colors, spacing } from '@/lib/theme';
-import type { Conversation, Message } from '@/lib/types';
+import type { Conversation, EventItem, Message } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function Chat() {
@@ -130,17 +131,10 @@ export default function Chat() {
               <View style={[s.bubbleRow, mine ? { justifyContent: 'flex-end' } : null]}>
                 <View style={[s.bubble, mine ? s.mine : s.theirs]}>
                   {showName ? <Text style={s.sender}>{names.get(item.sender_id) ?? 'Member'}</Text> : null}
-                  <Text style={[s.body, mine ? { color: colors.primaryText } : null]}>{item.body}</Text>
-                  {item.event_id ? (
-                    <Pressable
-                      accessibilityRole="link"
-                      onPress={() => router.push({ pathname: '/event/[id]', params: { id: item.event_id! } })}
-                      style={[s.eventLink, mine ? s.eventLinkMine : null]}
-                    >
-                      <FontAwesome6 name="calendar" size={13} color={mine ? colors.primaryText : colors.text} />
-                      <Text style={[s.eventLinkText, mine ? { color: colors.primaryText } : null]}>View event</Text>
-                    </Pressable>
-                  ) : null}
+                  {item.event_id ? null : (
+                    <Text style={[s.body, mine ? { color: colors.primaryText } : null]}>{item.body}</Text>
+                  )}
+                  {item.event_id ? <EventLink eventId={item.event_id} mine={mine} /> : null}
                   <Text style={[s.time, mine ? { color: colors.primaryText, opacity: 0.75 } : null]}>
                     {formatChatTime(item.created_at)}
                   </Text>
@@ -190,7 +184,50 @@ export default function Chat() {
   );
 }
 
+/**
+ * An event posted into the chat. It loads the event itself, so edits show the
+ * current title and a cancelled event says so instead of linking nowhere.
+ */
+function EventLink({ eventId, mine }: { eventId: string; mine: boolean }) {
+  const [event, setEvent] = useState<Pick<EventItem, 'id' | 'title' | 'starts_at'> | null | undefined>(undefined);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      fetchEventSummary(eventId)
+        .then((e) => active && setEvent(e))
+        .catch(() => active && setEvent(null));
+      return () => {
+        active = false;
+      };
+    }, [eventId]),
+  );
+
+  const tint = mine ? { color: colors.primaryText } : null;
+  if (event === undefined) return <Text style={[s.body, tint]}>New event</Text>;
+  if (event === null) return <Text style={[s.body, tint, { opacity: 0.75 }]}>This event was cancelled.</Text>;
+
+  return (
+    <View>
+      <Text style={[s.eventKicker, tint]}>New event</Text>
+      <Text style={[s.body, tint, { fontWeight: '700' }]}>{event.title}</Text>
+      <Text style={[s.eventWhen, tint]}>{formatEventDate(event.starts_at)}</Text>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`View event ${event.title}`}
+        onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
+        style={[s.eventLink, mine ? s.eventLinkMine : null]}
+      >
+        <FontAwesome6 name="calendar" size={13} color={mine ? colors.primaryText : colors.text} />
+        <Text style={[s.eventLinkText, tint]}>View event</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  eventKicker: { fontSize: 12, fontWeight: '600', color: colors.muted, marginBottom: 2 },
+  eventWhen: { fontSize: 13, color: colors.muted, marginTop: 2 },
   eventLink: {
     flexDirection: 'row',
     alignItems: 'center',

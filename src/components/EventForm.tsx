@@ -234,6 +234,7 @@ export function EventForm({
 
 const s = StyleSheet.create({
   cover: {
+    width: '100%',
     aspectRatio: 16 / 9,
     borderRadius: 14,
     overflow: 'hidden',
