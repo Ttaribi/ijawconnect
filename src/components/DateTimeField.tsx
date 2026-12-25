@@ -6,7 +6,7 @@ import { Text } from '@/components/Text';
 
 import { styles as ui } from '@/components/ui';
 import { formatEventDate } from '@/lib/format';
-import { colors, fonts, spacing } from '@/lib/theme';
+import { colors, fonts, isDark, spacing } from '@/lib/theme';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const toLocalInput = (d: Date) =>
@@ -34,7 +34,7 @@ export function DateTimeField({
           display="compact"
           minimumDate={minimumDate}
           minuteInterval={15}
-          themeVariant="light"
+          themeVariant={isDark ? 'dark' : 'light'}
           accentColor={colors.primary}
           onChange={(_e, d) => d && onChange(d)}
         />

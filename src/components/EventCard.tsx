@@ -7,7 +7,7 @@ import { Stripe } from '@/components/Stripe';
 import { Text } from '@/components/Text';
 import { AvatarStack } from '@/components/ui';
 import { dayOfMonth, formatEventDate, monthShort } from '@/lib/format';
-import { colors, pickGradient, posterGradients, spacing } from '@/lib/theme';
+import { colors, isDark, pickGradient, posterGradients, spacing } from '@/lib/theme';
 import type { EventItem } from '@/lib/types';
 
 /**
@@ -71,12 +71,14 @@ export function EventCard({ event, cityName }: { event: EventItem; cityName: str
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFBF6',
+    backgroundColor: colors.card,
     borderRadius: 18,
     overflow: 'hidden',
     marginHorizontal: spacing.md,
     marginBottom: spacing.md,
-    shadowColor: '#5B3A1E',
+    shadowColor: '#0F1D28',
+    borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+    borderColor: colors.border,
     shadowOpacity: 0.12,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -89,7 +91,7 @@ const s = StyleSheet.create({
     position: 'absolute',
     top: spacing.sm + 4,
     left: spacing.sm + 4,
-    backgroundColor: '#FFFBF6',
+    backgroundColor: colors.card,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 5,

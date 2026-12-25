@@ -364,7 +364,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   rowName: { fontSize: 15, fontWeight: '600', color: colors.text },
-  reason: { fontSize: 13, fontWeight: '500', color: colors.sky, marginTop: 1 },
+  reason: { fontSize: 13, fontWeight: '500', color: colors.accent, marginTop: 1 },
   clanChip: {
     marginLeft: spacing.sm,
     borderWidth: 1,

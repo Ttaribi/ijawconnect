@@ -1,28 +1,48 @@
-import { DefaultTheme, type Theme } from 'expo-router';
+import { Appearance } from 'react-native';
+import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
 
-// Light theme: warm sand, deep mocha text, and terracotta as the main color for
-// buttons and highlights. Gradients and per-person avatar colors add the energy.
-export const colors = {
-  background: '#F6EDE4',
-  surface: '#EBDDCF',
-  border: '#DCC8B5',
-  text: '#2A2416',
-  muted: '#6E6552',
-  primary: '#B5531F',
+// "Creek": creek blue leads, sand for warm surfaces, mangrove green in small doses
+// (badges, "New", confirmations). Light is white, dark is true black, following the
+// phone's setting when the app starts.
+const light = {
+  background: '#FFFFFF',
+  surface: '#F6EFE3',
+  card: '#FFFFFF',
+  border: '#E6DCCB',
+  text: '#0F1D28',
+  muted: '#5B6670',
+  primary: '#1F63B0',
   primaryText: '#FFFFFF',
-  // Brighter terracotta for decoration (rings, stripe); darker where it's text.
-  accent: '#E07A3F',
-  sky: '#A3461A',
+  accent: '#2F7D57',
+  sky: '#1F63B0',
   danger: '#B3261E',
-  /** Deep mocha for dark cards and overlays. */
-  deep: '#2A2416',
+  deep: '#0F1D28',
+  wash: '#E3EEF9',
 };
+const dark: typeof light = {
+  background: '#000000',
+  surface: '#161B20',
+  card: '#12171B',
+  border: '#262D33',
+  text: '#F4EEE4',
+  muted: '#9AA3AB',
+  primary: '#3E8BE0',
+  primaryText: '#FFFFFF',
+  accent: '#6CCB98',
+  sky: '#6AAEF5',
+  danger: '#FF6B5E',
+  deep: '#000000',
+  wash: '#0B1C30',
+};
+
+export const isDark = Appearance.getColorScheme() === 'dark';
+export const colors = isDark ? dark : light;
 
 /** Gradients: the hero wash behind event pages and featured cards. */
 export const gradients = {
-  sunset: ['#B5531F', '#E07A3F', '#F2B07A'] as const,
-  wash: ['#F2C9A8', '#F6EDE4'] as const,
-  ember: ['#7A2E12', '#B5531F'] as const,
+  sunset: [colors.primary, '#4F8FD6', '#9CC3EE'] as const,
+  wash: [colors.wash, colors.background] as const,
+  ember: ['#123E70', colors.primary] as const,
 };
 
 /** Two-stop gradients for people without a photo, picked by name so each person keeps theirs. */
@@ -48,9 +68,9 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 /** Navigation theme so headers, tab bar and screen backgrounds match. */
 export const navigationTheme: Theme = {
-  ...DefaultTheme,
+  ...(isDark ? DarkTheme : DefaultTheme),
   colors: {
-    ...DefaultTheme.colors,
+    ...(isDark ? DarkTheme : DefaultTheme).colors,
     primary: colors.primary,
     background: colors.background,
     card: colors.background,
@@ -68,12 +88,12 @@ export const navigationTheme: Theme = {
 
 /** Poster colors for events without a cover. Each event keeps the same one. */
 export const posterGradients = [
-  ['#B5531F', '#E07A3F', '#F2B07A'],
-  ['#9E2F5E', '#D65A8C', '#F2A0B8'],
-  ['#1F4FA8', '#4C86D6', '#9CC3EE'],
-  ['#5E2A78', '#9B5BB8', '#D3A5E3'],
-  ['#A86A06', '#DDA21F', '#F4D27A'],
-  ['#7A2E12', '#C2502A', '#F08A5D'],
+  ['#123E70', '#1F63B0', '#7FB0E0'], // creek
+  ['#0E5A5A', '#1E8C8C', '#8FD3CC'], // lagoon
+  ['#1F5C3E', '#2F7D57', '#9AD1A8'], // mangrove
+  ['#8A5A1C', '#C9933F', '#EED9A8'], // sandbank
+  ['#9C3B1F', '#D9643A', '#F4B38A'], // sunset on the water
+  ['#2C2F7A', '#4B53B8', '#A5ABEB'], // night tide
 ] as const;
 
 export function pickGradient<T>(list: readonly T[], key: string): T {

@@ -301,7 +301,7 @@ const s = StyleSheet.create({
   },
   when: { fontSize: 17, fontWeight: '700', color: colors.primary, marginBottom: spacing.md },
   infoCard: {
-    backgroundColor: '#FFFBF6',
+    backgroundColor: colors.card,
     borderRadius: 16,
     padding: spacing.md,
     paddingBottom: spacing.sm,

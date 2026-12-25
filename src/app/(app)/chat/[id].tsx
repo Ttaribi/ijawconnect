@@ -247,7 +247,7 @@ const s = StyleSheet.create({
   bubble: { maxWidth: '78%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
   mine: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
   theirs: { backgroundColor: colors.surface, borderBottomLeftRadius: 4 },
-  sender: { fontSize: 12, fontWeight: '700', color: colors.primary, marginBottom: 2 },
+  sender: { fontSize: 12, fontWeight: '700', color: colors.accent, marginBottom: 2 },
   body: { fontSize: 16, color: colors.text, lineHeight: 21 },
   time: { fontSize: 11, color: colors.muted, marginTop: 2, alignSelf: 'flex-end' },
   meta: { color: colors.muted, fontSize: 14 },
