@@ -1,10 +1,22 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { Text } from '@/components/Text';
 
+import { EventComments } from '@/components/EventComments';
 import { ActionButton } from '@/components/ProfileView';
 import { Avatar } from '@/components/ui';
 import { deleteEvent, fetchEvent, setRsvp, type EventDetail } from '@/lib/events';
@@ -84,98 +96,142 @@ export default function EventScreen() {
   const isHost = event.organizer_id === myId;
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.md }}>
-      {event.cover_url ? (
-        <Image source={{ uri: event.cover_url }} style={s.cover} accessibilityLabel={`Cover photo for ${event.title}`} />
-      ) : null}
-      <Text style={s.title}>{event.title}</Text>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xl * 2 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+      >
+        {event.cover_url ? (
+          <Image
+            source={{ uri: event.cover_url }}
+            style={s.cover}
+            accessibilityLabel={`Cover photo for ${event.title}`}
+          />
+        ) : null}
+        <Text style={s.title}>{event.title}</Text>
 
-      <View style={s.infoRow}>
-        <FontAwesome6 name="calendar" size={15} color={colors.primary} />
-        <Text style={s.info}>{formatEventRange(event.starts_at, event.ends_at)}</Text>
-      </View>
-      <View style={s.infoRow}>
-        <FontAwesome6 name="location-dot" size={15} color={colors.primary} />
-        <Text style={s.info}>
-          {event.venue}
-          {cityName ? `, ${cityName}` : ''}
-        </Text>
-      </View>
-      {event.organizer ? (
-        <Pressable
-          style={s.infoRow}
-          onPress={() => router.push({ pathname: '/profile/[id]', params: { id: event.organizer!.id } })}
-          accessibilityRole="link"
-        >
-          <FontAwesome6 name="user" size={15} color={colors.primary} />
+        <View style={s.infoRow}>
+          <FontAwesome6 name="calendar" size={15} color={colors.primary} />
+          <Text style={s.info}>{formatEventRange(event.starts_at, event.ends_at)}</Text>
+        </View>
+        <View style={s.infoRow}>
+          <FontAwesome6 name="location-dot" size={15} color={colors.primary} />
           <Text style={s.info}>
-            Hosted by <Text style={{ fontWeight: '700' }}>@{event.organizer.username}</Text>
+            {event.venue}
+            {cityName ? `, ${cityName}` : ''}
           </Text>
-        </Pressable>
-      ) : null}
+        </View>
+        {event.organizer ? (
+          <Pressable
+            style={s.infoRow}
+            onPress={() => router.push({ pathname: '/profile/[id]', params: { id: event.organizer!.id } })}
+            accessibilityRole="link"
+          >
+            <FontAwesome6 name="user" size={15} color={colors.primary} />
+            <Text style={s.info}>
+              Hosted by <Text style={{ fontWeight: '700' }}>@{event.organizer.username}</Text>
+            </Text>
+          </Pressable>
+        ) : null}
 
-      {event.link_url ? (
-        <Pressable style={s.infoRow} onPress={() => Linking.openURL(event.link_url!)} accessibilityRole="link">
-          <FontAwesome6 name="ticket" size={15} color={colors.primary} />
-          <Text style={[s.info, s.linkText]} numberOfLines={1}>
-            Tickets and RSVP
-          </Text>
-        </Pressable>
-      ) : null}
+        {event.link_url ? (
+          <Pressable style={s.infoRow} onPress={() => Linking.openURL(event.link_url!)} accessibilityRole="link">
+            <FontAwesome6 name="ticket" size={15} color={colors.primary} />
+            <Text style={[s.info, s.linkText]} numberOfLines={1}>
+              Tickets and RSVP
+            </Text>
+          </Pressable>
+        ) : null}
 
-      {isHost ? (
-        <>
+        {isHost ? (
+          <>
+            <View style={s.actions}>
+              <ActionButton
+                title="Edit event"
+                primary
+                onPress={() => router.push({ pathname: '/edit-event/[id]', params: { id: event.id } })}
+              />
+              <ActionButton
+                title={confirmCancel ? 'Keep it' : 'Cancel event'}
+                onPress={() => setConfirmCancel((c) => !c)}
+              />
+            </View>
+            {confirmCancel ? (
+              <View style={s.confirm}>
+                <Text style={s.confirmText}>Cancel this event? It will be removed for everyone who RSVPed.</Text>
+                <Pressable onPress={cancelEvent} disabled={saving} accessibilityRole="button" style={s.confirmButton}>
+                  <Text style={s.confirmButtonText}>Yes, cancel the event</Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </>
+        ) : (
           <View style={s.actions}>
             <ActionButton
-              title="Edit event"
-              primary
-              onPress={() => router.push({ pathname: '/edit-event/[id]', params: { id: event.id } })}
+              title={mine === 'going' ? "✓ You're going" : 'Going'}
+              primary={mine !== 'interested'}
+              onPress={() => choose('going')}
             />
-            <ActionButton title={confirmCancel ? 'Keep it' : 'Cancel event'} onPress={() => setConfirmCancel((c) => !c)} />
+            <ActionButton
+              title={mine === 'interested' ? '✓ Interested' : 'Interested'}
+              onPress={() => choose('interested')}
+            />
           </View>
-          {confirmCancel ? (
-            <View style={s.confirm}>
-              <Text style={s.confirmText}>Cancel this event? It will be removed for everyone who RSVPed.</Text>
-              <Pressable onPress={cancelEvent} disabled={saving} accessibilityRole="button" style={s.confirmButton}>
-                <Text style={s.confirmButtonText}>Yes, cancel the event</Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </>
-      ) : (
-        <View style={s.actions}>
-          <ActionButton title={mine === 'going' ? "✓ You're going" : 'Going'} primary={mine !== 'interested'} onPress={() => choose('going')} />
-          <ActionButton title={mine === 'interested' ? '✓ Interested' : 'Interested'} onPress={() => choose('interested')} />
-        </View>
-      )}
+        )}
 
-      {event.description ? <Text style={s.description}>{event.description}</Text> : null}
+        {event.description ? <Text style={s.description}>{event.description}</Text> : null}
 
-      <Text style={s.heading}>
-        {going.length} going{interested.length > 0 ? `, ${interested.length} interested` : ''}
-      </Text>
-      {going.length === 0 ? <Text style={s.muted}>Be the first to say you're going.</Text> : null}
-      {going.map((a) => (
-        <Pressable
-          key={a.id}
-          style={s.person}
-          onPress={() => router.push({ pathname: '/profile/[id]', params: { id: a.id } })}
-          accessibilityRole="button"
-        >
-          <Avatar url={a.avatar_url} name={a.display_name} size={36} />
-          <Text style={s.personName}>{a.display_name}</Text>
-        </Pressable>
-      ))}
-    </ScrollView>
+        <Text style={s.heading}>
+          {going.length} going{interested.length > 0 ? `, ${interested.length} interested` : ''}
+        </Text>
+        {going.length === 0 ? <Text style={s.muted}>Be the first to say you're going.</Text> : null}
+        {going.map((a) => (
+          <Pressable
+            key={a.id}
+            style={s.person}
+            onPress={() => router.push({ pathname: '/profile/[id]', params: { id: a.id } })}
+            accessibilityRole="button"
+          >
+            <Avatar url={a.avatar_url} name={a.display_name} size={36} />
+            <Text style={s.personName}>{a.display_name}</Text>
+          </Pressable>
+        ))}
+        <EventComments eventId={event.id} myId={myId} isHost={isHost} />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
-  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14, marginBottom: spacing.md, backgroundColor: colors.surface },
+  cover: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 14,
+    marginBottom: spacing.md,
+    backgroundColor: colors.surface,
+  },
   linkText: { color: colors.sky, fontWeight: '600' },
-  confirm: { backgroundColor: colors.surface, borderRadius: 12, padding: spacing.md, marginTop: spacing.sm, gap: spacing.sm },
+  confirm: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+    gap: spacing.sm,
+  },
   confirmText: { color: colors.text, fontSize: 15 },
-  confirmButton: { alignSelf: 'flex-start', backgroundColor: colors.danger, borderRadius: 10, paddingHorizontal: spacing.md, paddingVertical: 10 },
+  confirmButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.danger,
+    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+  },
   confirmButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: spacing.md },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },

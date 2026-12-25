@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { EventItem, MemberSummary, RsvpStatus } from './types';
+import type { EventComment, EventItem, MemberSummary, RsvpStatus } from './types';
 
 const toEvent = (e: any): EventItem => ({
   id: e.id,
@@ -111,4 +111,44 @@ export async function setRsvp(eventId: string, userId: string, status: RsvpStatu
   }
   const { error } = await supabase.from('event_rsvps').upsert({ event_id: eventId, user_id: userId, status });
   if (error) throw error;
+}
+
+const COMMENT_FIELDS = 'id, event_id, author_id, body, created_at, author:profiles(id, username, display_name, avatar_url)';
+
+/** Oldest first, like a conversation. */
+export async function fetchEventComments(eventId: string): Promise<EventComment[]> {
+  const { data, error } = await supabase
+    .from('event_comments')
+    .select(COMMENT_FIELDS)
+    .eq('event_id', eventId)
+    .order('created_at')
+    .limit(500);
+  if (error) throw error;
+  return (data ?? []) as unknown as EventComment[];
+}
+
+export async function addEventComment(eventId: string, authorId: string, body: string): Promise<EventComment> {
+  const { data, error } = await supabase
+    .from('event_comments')
+    .insert({ event_id: eventId, author_id: authorId, body })
+    .select(COMMENT_FIELDS)
+    .single();
+  if (error) throw error;
+  return data as unknown as EventComment;
+}
+
+export async function deleteEventComment(id: string): Promise<void> {
+  const { error } = await supabase.from('event_comments').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Calls onChange when anyone adds or removes a comment on the event. */
+export function subscribeToEventComments(eventId: string, onChange: () => void): () => void {
+  const channel = supabase
+    .channel(`event_comments:${eventId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'event_comments', filter: `event_id=eq.${eventId}` }, onChange)
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

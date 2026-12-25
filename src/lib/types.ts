@@ -77,3 +77,12 @@ export type EventItem = {
   link_url: string | null;
   going_count: number;
 };
+
+export type EventComment = {
+  id: string;
+  event_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: MemberSummary | null;
+};
