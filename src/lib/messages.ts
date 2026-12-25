@@ -60,6 +60,20 @@ export async function fetchDiscoverable(myId: string): Promise<Conversation[]> {
     .map((c: any) => toConversation({ ...c, conversation_members: [] }, myId));
 }
 
+/** The open channel for a city, or null for cities without one (like "Other"). */
+export async function fetchCityChannel(metroId: string, myId: string): Promise<Conversation | null> {
+  const { data, error } = await supabase
+    .from('conversations')
+    .select(`${CONVERSATION_FIELDS}, member_count:conversation_members(count), members:conversation_members(user_id)`)
+    .eq('kind', 'channel')
+    .eq('metro_id', metroId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const joined = ((data as any).members ?? []).some((m: any) => m.user_id === myId);
+  return { ...toConversation({ ...data, conversation_members: [] }, myId), joined };
+}
+
 export async function fetchConversation(id: string, myId: string): Promise<Conversation | null> {
   const { data, error } = await supabase
     .from('conversations')

@@ -26,6 +26,8 @@ export type Profile = {
   occupation: string | null;
   interests: string[];
   visibility: 'members' | 'friends';
+  /** Set by the database when the profile is created. */
+  created_at?: string;
 };
 
 export type ProfileWithLinks = Profile & { social_links: SocialLink[] };
