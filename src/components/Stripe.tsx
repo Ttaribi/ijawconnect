@@ -19,7 +19,11 @@ const BANDS: { color: string; flex: number }[] = [
 /** A thin madras band. The app's one decorative mark, used sparingly. */
 export function Stripe({ height = 4, repeats = 3, style }: { height?: number; repeats?: number; style?: ViewStyle }) {
   return (
-    <View style={[s.row, { height }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={[s.row, { height }, style]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {Array.from({ length: repeats }).flatMap((_, r) =>
         BANDS.map((b, i) => <View key={`${r}-${i}`} style={{ flex: b.flex, backgroundColor: b.color }} />),
       )}

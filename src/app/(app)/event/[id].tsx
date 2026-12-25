@@ -1,9 +1,11 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import {
+  Animated,
   ActivityIndicator,
   Alert,
   Image,
@@ -11,7 +13,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
@@ -25,7 +26,7 @@ import { Avatar, AvatarStack } from '@/components/ui';
 import { deleteEvent, fetchEvent, setRsvp, type EventDetail } from '@/lib/events';
 import { formatEventRange } from '@/lib/format';
 import { fetchMetros } from '@/lib/profiles';
-import { colors, gradients, spacing } from '@/lib/theme';
+import { colors, gradients, pickGradient, posterGradients, spacing } from '@/lib/theme';
 import type { RsvpStatus } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -40,6 +41,8 @@ export default function EventScreen() {
   // Cancelling asks for a second tap inline; Alert dialogs don't show on web.
   const [confirmCancel, setConfirmCancel] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const insets = useSafeAreaInsets();
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   const load = useCallback(async () => {
     try {
@@ -98,39 +101,31 @@ export default function EventScreen() {
   const going = event.attendees.filter((a) => a.status === 'going');
   const interested = event.attendees.filter((a) => a.status === 'interested');
   const isHost = event.organizer_id === myId;
+  const heroHeight = event.cover_url ? 320 : 230;
+  const barOpacity = scrollY.interpolate({
+    inputRange: [heroHeight - insets.top - 110, heroHeight - insets.top - 40],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+      keyboardVerticalOffset={0}
       style={{ flex: 1, backgroundColor: colors.background }}
     >
-      <Stack.Screen
-        options={{
-          // The cover runs under a see-through header, with a round glass back button on top.
-          headerTransparent: true,
-          headerStyle: { backgroundColor: 'transparent' },
-          headerTitle: '',
-          headerLeft: () => (
-            <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : router.navigate('/events'))}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              style={s.glass}
-            >
-              <FontAwesome6 name="chevron-left" size={16} color="#FFFFFF" />
-            </Pressable>
-          ),
-        }}
-      />
-      <ScrollView
+      {/* Our own header: the page runs edge to edge under the status bar. */}
+      <Stack.Screen options={{ headerShown: false }} />
+      <Animated.ScrollView
         ref={scrollRef}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16}
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={{ paddingBottom: spacing.xl * 2 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
       >
-        <View style={[s.hero, !event.cover_url && { height: 230 }]}>
+        <View style={[s.hero, { height: heroHeight }]}>
           {event.cover_url ? (
             <Image
               source={{ uri: event.cover_url }}
@@ -139,7 +134,7 @@ export default function EventScreen() {
             />
           ) : (
             <LinearGradient
-              colors={gradients.sunset}
+              colors={pickGradient(posterGradients, event.id)}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[StyleSheet.absoluteFill, s.heroFill]}
@@ -249,7 +244,22 @@ export default function EventScreen() {
             onComposerFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
           />
         </LinearGradient>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      {/* Fades in as the cover scrolls away, so the back button and status bar always have a backdrop. */}
+      <Animated.View pointerEvents="none" style={[s.topBar, { height: insets.top + 52, opacity: barOpacity }]}>
+        <Text style={s.topBarTitle} numberOfLines={1}>
+          {event.title}
+        </Text>
+      </Animated.View>
+      <Pressable
+        onPress={() => (router.canGoBack() ? router.back() : router.navigate('/events'))}
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        style={[s.glass, { top: insets.top + 7 }]}
+      >
+        <FontAwesome6 name="chevron-left" size={16} color="#FFFFFF" />
+      </Pressable>
     </KeyboardAvoidingView>
   );
 }
@@ -259,11 +269,26 @@ const s = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(20, 14, 8, 0.45)',
+    backgroundColor: 'rgba(20, 14, 8, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: Platform.OS === 'web' ? spacing.md : 0,
+    position: 'absolute',
+    left: spacing.md,
   },
+  topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.background,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    paddingBottom: 15,
+    paddingHorizontal: 64,
+  },
+  topBarTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   hero: { height: 320, backgroundColor: colors.surface },
   heroFill: { justifyContent: 'flex-end', padding: spacing.lg, paddingBottom: spacing.xl + spacing.md },
   heroShade: { position: 'absolute', top: 0, left: 0, right: 0, height: 120 },

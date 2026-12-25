@@ -65,3 +65,19 @@ export const navigationTheme: Theme = {
     heavy: { fontFamily: fonts.extrabold, fontWeight: 'normal' },
   },
 };
+
+/** Poster colors for events without a cover. Each event keeps the same one. */
+export const posterGradients = [
+  ['#B5531F', '#E07A3F', '#F2B07A'],
+  ['#9E2F5E', '#D65A8C', '#F2A0B8'],
+  ['#1F4FA8', '#4C86D6', '#9CC3EE'],
+  ['#5E2A78', '#9B5BB8', '#D3A5E3'],
+  ['#A86A06', '#DDA21F', '#F4D27A'],
+  ['#7A2E12', '#C2502A', '#F08A5D'],
+] as const;
+
+export function pickGradient<T>(list: readonly T[], key: string): T {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}

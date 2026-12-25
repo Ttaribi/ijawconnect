@@ -7,7 +7,7 @@ import { Stripe } from '@/components/Stripe';
 import { Text } from '@/components/Text';
 import { AvatarStack } from '@/components/ui';
 import { dayOfMonth, formatEventDate, monthShort } from '@/lib/format';
-import { colors, gradients, spacing } from '@/lib/theme';
+import { colors, pickGradient, posterGradients, spacing } from '@/lib/theme';
 import type { EventItem } from '@/lib/types';
 
 /**
@@ -28,7 +28,7 @@ export function EventCard({ event, cityName }: { event: EventItem; cityName: str
           <Image source={{ uri: event.cover_url }} style={StyleSheet.absoluteFill} accessible={false} />
         ) : (
           <LinearGradient
-            colors={gradients.sunset}
+            colors={pickGradient(posterGradients, event.id)}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[StyleSheet.absoluteFill, s.posterFill]}

@@ -4,7 +4,7 @@ import { Text, TextInput } from '@/components/Text';
 
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { avatarGradients, colors, spacing } from '@/lib/theme';
+import { avatarGradients, colors, pickGradient, spacing } from '@/lib/theme';
 
 export function Button({
   title,
@@ -91,13 +91,6 @@ export function ChipPicker({
   );
 }
 
-/** Same name, same colors, every time. */
-function gradientFor(name: string) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return avatarGradients[h % avatarGradients.length];
-}
-
 export function Avatar({ url, name, size = 64 }: { url: string | null; name: string; size?: number }) {
   const round = { width: size, height: size, borderRadius: size / 2 };
   if (url) return <Image source={{ uri: url }} style={round} accessibilityLabel={`${name}'s photo`} />;
@@ -109,7 +102,7 @@ export function Avatar({ url, name, size = 64 }: { url: string | null; name: str
     .join('');
   return (
     <LinearGradient
-      colors={gradientFor(name)}
+      colors={pickGradient(avatarGradients, name)}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[round, styles.avatarFallback]}

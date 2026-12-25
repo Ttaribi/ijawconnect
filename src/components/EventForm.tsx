@@ -1,7 +1,17 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  View,
+} from 'react-native';
 
 import { DateTimeField } from '@/components/DateTimeField';
 import { Text } from '@/components/Text';
@@ -53,7 +63,9 @@ export function EventForm({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetchMetros().then(setMetros).catch(() => setMetros([]));
+    fetchMetros()
+      .then(setMetros)
+      .catch(() => setMetros([]));
   }, []);
 
   const metro = metros.find((m) => m.id === metroId);
@@ -158,7 +170,13 @@ export function EventForm({
           </Pressable>
         ) : null}
 
-        <Field label="Title" value={title} onChangeText={setTitle} placeholder="e.g. Okrika Day hangout" maxLength={100} />
+        <Field
+          label="Title"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="e.g. Okrika Day hangout"
+          maxLength={100}
+        />
 
         <DateTimeField
           label="Starts"
@@ -183,7 +201,13 @@ export function EventForm({
           </Pressable>
         )}
 
-        <Field label="Where" value={venue} onChangeText={setVenue} placeholder="Venue name and address" maxLength={200} />
+        <Field
+          label="Where"
+          value={venue}
+          onChangeText={setVenue}
+          placeholder="Venue name and address"
+          maxLength={200}
+        />
         <ChipPicker
           label="City"
           options={metros.map((m) => ({ id: m.id, label: m.name }))}

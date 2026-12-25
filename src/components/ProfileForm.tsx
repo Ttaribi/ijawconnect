@@ -177,7 +177,13 @@ export function ProfileForm({
           onChange={(v) => setClan(v[0] ?? null)}
         />
 
-        <ChipPicker label="Interests" options={asOptions(INTERESTS)} selected={interests} onChange={setInterests} multiple />
+        <ChipPicker
+          label="Interests"
+          options={asOptions(INTERESTS)}
+          selected={interests}
+          onChange={setInterests}
+          multiple
+        />
 
         <Text style={{ fontSize: 18, fontWeight: '700', marginVertical: spacing.sm, color: colors.text }}>
           Your socials (optional)

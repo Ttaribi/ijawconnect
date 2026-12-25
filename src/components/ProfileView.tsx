@@ -196,7 +196,13 @@ export function ActionButton({
 const s = StyleSheet.create({
   wideTop: { flexDirection: 'row', alignItems: 'flex-start' },
   wideAvatar: { width: 290, alignItems: 'center', paddingRight: spacing.lg },
-  wideNameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.md },
+  wideNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    marginBottom: spacing.md,
+  },
   wideUsername: { fontSize: 22, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
   wideActions: { flexDirection: 'row', gap: spacing.sm, flexGrow: 1, maxWidth: 460 },
   wideStats: { flexDirection: 'row', gap: spacing.xl, marginBottom: spacing.md },
@@ -223,7 +229,12 @@ const s = StyleSheet.create({
   actionPrimary: { backgroundColor: colors.primary },
   actionSecondary: { backgroundColor: colors.surface },
   actionText: { fontSize: 15, fontWeight: '600' },
-  section: { marginTop: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  section: {
+    marginTop: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   heading: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: spacing.sm },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tag: {
