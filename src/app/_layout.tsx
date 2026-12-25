@@ -1,9 +1,17 @@
+import {
+  Figtree_400Regular,
+  Figtree_500Medium,
+  Figtree_600SemiBold,
+  Figtree_700Bold,
+  Figtree_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/figtree';
 import { Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { colors, navigationTheme } from '@/lib/theme';
+import { colors, isDark, navigationTheme } from '@/lib/theme';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 
 /** Sends people to sign-in, profile setup or the app depending on where they are. */
@@ -34,7 +42,13 @@ function AuthGate() {
   }
 
   return (
-    <Stack screenOptions={{ headerTintColor: colors.primary }}>
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.primary,
+        headerTransparent: false,
+        headerStyle: { backgroundColor: colors.background },
+      }}
+    >
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: 'Set up your profile', headerBackVisible: false }} />
       <Stack.Screen name="(app)" options={{ headerShown: false }} />
@@ -43,10 +57,21 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    Figtree_800ExtraBold,
+  });
+
+  // Hold on the plain background until the typeface is ready (or failed, then fall back to system).
+  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+
   return (
     <ThemeProvider value={navigationTheme}>
       <AuthProvider>
-        <StatusBar style="light" />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
         <AuthGate />
       </AuthProvider>
     </ThemeProvider>

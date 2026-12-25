@@ -48,15 +48,23 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
   }
 }
 
-/** Upload a picked image to the avatars bucket and return its public URL. */
-export async function uploadAvatar(userId: string, uri: string, mimeType?: string | null): Promise<string> {
+/** Upload a picked image into the member's folder of a public bucket and return its URL. */
+export async function uploadImage(
+  bucket: 'avatars' | 'event-covers',
+  userId: string,
+  uri: string,
+  mimeType?: string | null,
+): Promise<string> {
   const contentType = mimeType ?? 'image/jpeg';
   const ext = contentType.split('/')[1] ?? 'jpg';
-  const path = `${userId}/avatar-${Date.now()}.${ext}`;
+  const path = `${userId}/${bucket === 'avatars' ? 'avatar' : 'cover'}-${Date.now()}.${ext}`;
 
   const body = await fetch(uri).then((res) => res.arrayBuffer());
-  const { error } = await supabase.storage.from('avatars').upload(path, body, { contentType, upsert: true });
+  const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType, upsert: true });
   if (error) throw error;
 
-  return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
+
+export const uploadAvatar = (userId: string, uri: string, mimeType?: string | null) =>
+  uploadImage('avatars', userId, uri, mimeType);

@@ -1,6 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { Avatar, Button, ChipPicker, Field } from '@/components/ui';
 import { CLANS, FAMILY_STATES, INTERESTS, SOCIAL_PLATFORMS, cleanHandle } from '@/lib/options';
@@ -30,6 +32,8 @@ export function ProfileForm({
   const [familyState, setFamilyState] = useState(initial?.family_state ?? null);
   const [familyTown, setFamilyTown] = useState(initial?.family_town ?? '');
   const [clan, setClan] = useState(initial?.clan ?? null);
+  const [occupation, setOccupation] = useState(initial?.occupation ?? '');
+  const [university, setUniversity] = useState(initial?.university ?? '');
   const [interests, setInterests] = useState<string[]>(initial?.interests ?? []);
   const [links, setLinks] = useState<Record<SocialPlatform, string>>(() => {
     const base = { instagram: '', tiktok: '', x: '', snapchat: '', linkedin: '' };
@@ -83,6 +87,8 @@ export function ProfileForm({
         family_state: familyState,
         family_town: familyTown.trim() || null,
         clan,
+        occupation: occupation.trim() || null,
+        university: university.trim() || null,
         interests,
         visibility: initial?.visibility ?? 'members',
         social_links: SOCIAL_PLATFORMS.map((p) => ({ platform: p.id, handle: cleanHandle(links[p.id]) })),
@@ -132,6 +138,21 @@ export function ProfileForm({
           maxLength={300}
         />
 
+        <Field
+          label="Occupation"
+          value={occupation}
+          onChangeText={setOccupation}
+          placeholder="e.g. Nurse, software engineer, student"
+          maxLength={100}
+        />
+        <Field
+          label="University"
+          value={university}
+          onChangeText={setUniversity}
+          placeholder="e.g. University of Houston"
+          maxLength={100}
+        />
+
         <ChipPicker
           label="Where are you based?"
           options={metros.map((m) => ({ id: m.id, label: m.name }))}
@@ -156,7 +177,13 @@ export function ProfileForm({
           onChange={(v) => setClan(v[0] ?? null)}
         />
 
-        <ChipPicker label="Interests" options={asOptions(INTERESTS)} selected={interests} onChange={setInterests} multiple />
+        <ChipPicker
+          label="Interests"
+          options={asOptions(INTERESTS)}
+          selected={interests}
+          onChange={setInterests}
+          multiple
+        />
 
         <Text style={{ fontSize: 18, fontWeight: '700', marginVertical: spacing.sm, color: colors.text }}>
           Your socials (optional)

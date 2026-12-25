@@ -1,15 +1,10 @@
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 
-import { colors, spacing } from '@/lib/theme';
+import { Text, TextInput } from '@/components/Text';
+
+import { LinearGradient } from 'expo-linear-gradient';
+
+import { avatarGradients, colors, pickGradient, spacing } from '@/lib/theme';
 
 export function Button({
   title,
@@ -43,11 +38,11 @@ export function Button({
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, style, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput placeholderTextColor={colors.muted} style={styles.input} {...props} />
+      <TextInput placeholderTextColor={colors.muted} style={[styles.input, style]} {...props} />
     </View>
   );
 }
@@ -106,8 +101,47 @@ export function Avatar({ url, name, size = 64 }: { url: string | null; name: str
     .map((w) => w[0]?.toUpperCase())
     .join('');
   return (
-    <View style={[round, styles.avatarFallback]}>
-      <Text style={{ color: colors.primary, fontWeight: '600', fontSize: size / 2.6 }}>{initials || '?'}</Text>
+    <LinearGradient
+      colors={pickGradient(avatarGradients, name)}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[round, styles.avatarFallback]}
+    >
+      <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: size / 2.6 }}>{initials || '?'}</Text>
+    </LinearGradient>
+  );
+}
+
+/** Overlapping faces, like "who's going". Shows up to `max` and a +N chip. */
+export function AvatarStack({
+  people,
+  size = 28,
+  max = 5,
+}: {
+  people: { id: string; display_name: string; avatar_url: string | null }[];
+  size?: number;
+  max?: number;
+}) {
+  const shown = people.slice(0, max);
+  const extra = people.length - shown.length;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityLabel={`${people.length} going`}>
+      {shown.map((p, i) => (
+        <View key={p.id} style={[styles.stackItem, { marginLeft: i === 0 ? 0 : -size / 3, borderRadius: size }]}>
+          <Avatar url={p.avatar_url} name={p.display_name} size={size} />
+        </View>
+      ))}
+      {extra > 0 ? (
+        <View
+          style={[
+            styles.stackItem,
+            styles.stackMore,
+            { marginLeft: -size / 3, width: size + 4, height: size + 4, borderRadius: size },
+          ]}
+        >
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: size / 2.8 }}>+{extra}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -121,7 +155,7 @@ export const styles = StyleSheet.create({
   },
   buttonPrimary: { backgroundColor: colors.primary },
   buttonSecondary: { borderWidth: 1, borderColor: colors.primary },
-  buttonText: { fontSize: 16, fontWeight: '600' },
+  buttonText: { fontSize: 16, fontWeight: '700' },
   field: { marginBottom: spacing.md },
   label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
   input: {
@@ -145,5 +179,7 @@ export const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.text, fontSize: 14 },
   chipTextOn: { color: colors.primaryText },
-  avatarFallback: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  avatarFallback: { alignItems: 'center', justifyContent: 'center' },
+  stackItem: { borderWidth: 2, borderColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  stackMore: { backgroundColor: colors.surface },
 });

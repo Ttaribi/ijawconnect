@@ -29,7 +29,9 @@
         {
           "photosPermission": "IjawConnect uses your photos so you can set a profile picture."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-font"
     ],
     "scheme": "ijawconnect",
     "experiments": {
