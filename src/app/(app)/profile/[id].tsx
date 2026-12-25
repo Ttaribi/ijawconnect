@@ -1,0 +1,43 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, Text } from 'react-native';
+
+import { ProfileView } from '@/components/ProfileView';
+import { fetchMetros, fetchProfile } from '@/lib/profiles';
+import { colors, spacing } from '@/lib/theme';
+import type { ProfileWithLinks } from '@/lib/types';
+
+export default function ProfileScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [profile, setProfile] = useState<ProfileWithLinks | null>(null);
+  const [metroName, setMetroName] = useState<string | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [p, metros] = await Promise.all([fetchProfile(id), fetchMetros()]);
+        if (!active) return;
+        setProfile(p);
+        setMetroName(metros.find((m) => m.id === p?.metro_id)?.name ?? null);
+        setState(p ? 'ready' : 'missing');
+      } catch {
+        if (active) setState('error');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.md }}>
+      <Stack.Screen options={{ title: profile ? `@${profile.username}` : '' }} />
+      {state === 'loading' && <ActivityIndicator color={colors.primary} />}
+      {state === 'missing' && <Text style={{ color: colors.muted }}>This profile isn't available.</Text>}
+      {state === 'error' && <Text style={{ color: colors.danger }}>Couldn't load this profile. Try again.</Text>}
+      {state === 'ready' && profile && <ProfileView profile={profile} metroName={metroName} />}
+    </ScrollView>
+  );
+}

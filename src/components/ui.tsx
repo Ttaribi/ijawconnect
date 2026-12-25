@@ -1,0 +1,149 @@
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
+
+import { colors, spacing } from '@/lib/theme';
+
+export function Button({
+  title,
+  onPress,
+  busy = false,
+  variant = 'primary',
+}: {
+  title: string;
+  onPress: () => void;
+  busy?: boolean;
+  variant?: 'primary' | 'secondary';
+}) {
+  const primary = variant === 'primary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={busy}
+      style={({ pressed }) => [
+        styles.button,
+        primary ? styles.buttonPrimary : styles.buttonSecondary,
+        pressed && { opacity: 0.8 },
+      ]}
+    >
+      {busy ? (
+        <ActivityIndicator color={primary ? colors.primaryText : colors.primary} />
+      ) : (
+        <Text style={[styles.buttonText, { color: primary ? colors.primaryText : colors.primary }]}>{title}</Text>
+      )}
+    </Pressable>
+  );
+}
+
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput placeholderTextColor={colors.muted} style={styles.input} {...props} />
+    </View>
+  );
+}
+
+/** A row of tappable chips. Single-select when `multiple` is false. */
+export function ChipPicker({
+  label,
+  options,
+  selected,
+  onChange,
+  multiple = false,
+}: {
+  label: string;
+  options: { id: string; label: string }[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+  multiple?: boolean;
+}) {
+  const toggle = (id: string) => {
+    if (multiple) {
+      onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
+    } else {
+      onChange(selected.includes(id) ? [] : [id]);
+    }
+  };
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.chips}>
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <Pressable
+              key={o.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => toggle(o.id)}
+              style={[styles.chip, on && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, on && styles.chipTextOn]}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export function Avatar({ url, name, size = 64 }: { url: string | null; name: string; size?: number }) {
+  const round = { width: size, height: size, borderRadius: size / 2 };
+  if (url) return <Image source={{ uri: url }} style={round} accessibilityLabel={`${name}'s photo`} />;
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+  return (
+    <View style={[round, styles.avatarFallback]}>
+      <Text style={{ color: colors.primary, fontWeight: '600', fontSize: size / 2.6 }}>{initials || '?'}</Text>
+    </View>
+  );
+}
+
+export const styles = StyleSheet.create({
+  button: {
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginVertical: spacing.xs,
+  },
+  buttonPrimary: { backgroundColor: colors.primary },
+  buttonSecondary: { borderWidth: 1, borderColor: colors.primary },
+  buttonText: { fontSize: 16, fontWeight: '600' },
+  field: { marginBottom: spacing.md },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { color: colors.text, fontSize: 14 },
+  chipTextOn: { color: colors.primaryText },
+  avatarFallback: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+});
